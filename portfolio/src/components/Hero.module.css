@@ -1,0 +1,320 @@
+.section {
+  height: 500vh;
+  position: relative;
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+  transform: translateZ(0); /* force GPU stacking context */
+  touch-action: pan-y;
+}
+
+/* BACKGROUND */
+.orb1 {
+  position: absolute;
+  width: clamp(280px, 50vw, 600px); height: clamp(280px, 50vw, 600px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 70%);
+  top: -100px; left: -100px;
+  pointer-events: none;
+  animation: drift1 12s ease-in-out infinite alternate;
+}
+.orb2 {
+  position: absolute;
+  width: clamp(240px, 45vw, 500px); height: clamp(240px, 45vw, 500px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168,85,247,0.15) 0%, transparent 70%);
+  bottom: -80px; right: -80px;
+  pointer-events: none;
+  animation: drift2 10s ease-in-out infinite alternate;
+}
+@keyframes drift1 {
+  from { transform: translate(0,0); }
+  to   { transform: translate(60px, 40px); }
+}
+@keyframes drift2 {
+  from { transform: translate(0,0); }
+  to   { transform: translate(-50px, -30px); }
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+/* VIDEO */
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* OVERLAYS */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 35%, rgba(7,8,15,0.8) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+.vignetteBottom {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 45%;
+  background: linear-gradient(to top, var(--bg) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* HUD */
+.hudTopLeft,
+.hudTopRight {
+  position: absolute;
+  top: 100px;
+  z-index: 5;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.hudTopLeft  { left: clamp(20px, 4vw, 56px); transition-delay: 0.2s; }
+.hudTopRight { right: clamp(20px, 4vw, 56px); transition-delay: 0.35s; }
+
+.hudTopLeft.visible,
+.hudTopRight.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hudLabel {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: var(--white-dim);
+  text-transform: uppercase;
+}
+
+/* HERO TEXT CONTAINER */
+.heroText {
+  position: absolute;
+  bottom: clamp(40px, 8vh, 100px);
+  left: clamp(24px, 5vw, 80px);
+  z-index: 10;
+}
+
+@media (max-width: 768px) {
+  .heroText {
+    bottom: clamp(32px, 6vh, 60px);
+    left: clamp(20px, 5vw, 40px);
+  }
+}
+
+@media (min-width: 1440px) {
+  .heroText {
+    bottom: clamp(60px, 8vh, 120px);
+    left: clamp(60px, 5vw, 100px);
+  }
+}
+
+/* ── Eyebrow ── */
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  color: var(--cyan);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: 0s;
+}
+.eyebrow.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.eyebrowLine {
+  display: inline-block;
+  width: 0;
+  height: 1px;
+  background: var(--cyan);
+  box-shadow: 0 0 6px var(--cyan);
+  transition: width 1s cubic-bezier(0.16, 1, 0.3, 1) 0.7s;
+}
+.eyebrow.visible .eyebrowLine {
+  width: 28px;
+}
+
+/* ── Title ── */
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(56px, 9vw, 120px);
+  font-weight: 800;
+  line-height: 0.9;
+  color: var(--white);
+  letter-spacing: -0.02em;
+}
+.title em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--blue) 0%, var(--purple) 60%, var(--cyan) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.titleLine {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.titleLine.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Subtitle ── */
+.subtitle {
+  margin-top: 24px;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  color: var(--white-dim);
+  max-width: 320px;
+  line-height: 1.7;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.subtitle.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* SCROLL HINT */
+.scrollHint {
+  position: absolute;
+  right: clamp(20px, 4vw, 56px);
+  bottom: clamp(40px, 8vh, 80px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  will-change: opacity;
+}
+.scrollLine {
+  width: 1px; height: 52px;
+  background: linear-gradient(to bottom, var(--purple) 0%, transparent 100%);
+  box-shadow: 0 0 8px var(--purple);
+  animation: scrollDrop 1.8s ease-in-out infinite;
+}
+@keyframes scrollDrop {
+  0%   { transform: scaleY(0); transform-origin: top; opacity: 1; }
+  50%  { transform: scaleY(1); transform-origin: top; }
+  51%  { transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0.2; }
+}
+.scrollLabel {
+  font-family: var(--font-display);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  color: var(--white-dim);
+  writing-mode: vertical-rl;
+}
+
+/* PROGRESS BAR */
+.progressBar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: clamp(2px, 0.2vh, 3px);
+  background: rgba(168,85,247,0.1);
+  z-index: 10;
+}
+.progressFill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--blue), var(--purple), var(--cyan));
+  box-shadow: 0 0 8px var(--purple);
+  /* NO transition — updated at 60fps directly from RAF */
+}
+
+@media (max-width: 768px) {
+  .hudTopLeft  { top: 48px; }
+  .hudTopRight { top: 48px; }
+  .scrollHint  { display: none; }
+}
+
+/* ── Hero text overlay ── */
+.eyebrow {
+  font-size: clamp(9px, 1vw, 12px);
+  font-weight: 500;
+  letter-spacing: clamp(0.15em, 0.3vw, 0.35em);
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  margin-top: clamp(10px, 1.5vh, 20px);
+  margin-bottom: 0;
+  opacity: 0;
+  transform: translateY(12px);
+  animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards;
+}
+
+.name {
+  margin: 0;
+  padding: 0;
+  line-height: 0.88;
+}
+
+.nameLine {
+  display: block;
+  font-size: clamp(48px, 7vw, 130px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.88;
+  color: #ffffff;
+  opacity: 0;
+  transform: translateY(40px);
+  animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.nameLine:nth-child(1) { animation-delay: 0.1s; }
+.nameLine:nth-child(2) { animation-delay: 0.25s; }
+
+@media (max-width: 768px) {
+  .nameLine { font-size: clamp(48px, 13vw, 80px); }
+}
+
+@media (min-width: 1600px) {
+  .nameLine { font-size: clamp(100px, 7vw, 140px); }
+}
+
+@keyframes fadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
