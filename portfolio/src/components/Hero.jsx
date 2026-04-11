@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import styles from './Hero.module.css'
 
-const FRAME_COUNT = 101
-const FRAME_PATH  = (n) => `/frames/frame${String(n).padStart(4, '0')}.jpg`
+const TOTAL_FRAMES = 101
+const START_FRAME  = 10  // cambia este número para ajustar el frame inicial
+const FRAME_COUNT  = TOTAL_FRAMES - START_FRAME
+const FRAME_PATH   = (n) => `/frames/frame${String(n + START_FRAME).padStart(4, '0')}.jpg`
 
 export default function Hero() {
   const sectionRef   = useRef(null)
@@ -82,12 +84,41 @@ export default function Hero() {
 
       const progress = currentFrame.current / FRAME_COUNT
 
-      if (textRef.current) {
-        const t    = Math.min(progress / 0.25, 1)
-        const ease = t * t * (3 - 2 * t)
-        textRef.current.style.opacity   = 1 - ease
-        textRef.current.style.transform = `translateY(${ease * -120}vh)`
-      }
+      // Anima cada slide según su rango de scroll
+      slides.forEach((slide, i) => {
+        const el = document.querySelector(`[data-slide="${i}"]`)
+        if (!el) return
+
+        const { start, end } = slide
+        const fadeZone = 0.06
+
+        let opacity    = 0
+        let translateY = 0
+
+        if (progress < start) {
+          opacity    = 0
+          translateY = 40
+        } else if (progress < start + fadeZone) {
+          const t    = (progress - start) / fadeZone
+          const ease = t * t * (3 - 2 * t)
+          opacity    = ease
+          translateY = (1 - ease) * 40
+        } else if (progress < end - fadeZone) {
+          opacity    = 1
+          translateY = 0
+        } else if (progress < end) {
+          const t    = (progress - (end - fadeZone)) / fadeZone
+          const ease = t * t * (3 - 2 * t)
+          opacity    = 1 - ease
+          translateY = ease * -120
+        } else {
+          opacity    = 0
+          translateY = -120
+        }
+
+        el.style.opacity   = opacity
+        el.style.transform = `translateY(${translateY}${translateY === -120 ? 'vh' : 'px'})`
+      })
 
       if (progressRef.current) {
         progressRef.current.style.width = `${progress * 100}%`
@@ -181,6 +212,27 @@ export default function Hero() {
     }
   }, [])
 
+  const slides = [
+    {
+      lines:    ['Víctor', 'Flórez'],
+      subtitle: 'Desarrollador Web',
+      start:    0,
+      end:      0.28,
+    },
+    {
+      lines:    ['Construyo', 'interfaces'],
+      subtitle: 'Que los usuarios no olvidan',
+      start:    0.32,
+      end:      0.60,
+    },
+    {
+      lines:    ['Listo para', 'tu equipo'],
+      subtitle: 'Disponible para trabajar',
+      start:    0.64,
+      end:      0.92,
+    },
+  ]
+
   return (
     <section ref={sectionRef} className={styles.section}>
       <div className={styles.sticky}>
@@ -202,17 +254,33 @@ export default function Hero() {
         <div className={styles.vignette} />
         <div className={styles.vignetteBottom} />
 
-        <div ref={textRef} className={styles.heroText}>
-          <h1 className={styles.name}>
-            <span className={`${styles.nameLine} ${mounted ? styles.nameLineVisible : ''}`}
-              style={{ transitionDelay: '0.1s' }}>Víctor</span>
-            <span className={`${styles.nameLine} ${mounted ? styles.nameLineVisible : ''}`}
-              style={{ transitionDelay: '0.25s' }}>Flórez</span>
-          </h1>
-          <p className={`${styles.eyebrow} ${mounted ? styles.eyebrowVisible : ''}`}>
-            Diseñador Web · Creativo
-          </p>
-        </div>
+        {slides.map((slide, i) => (
+          <div
+            key={i}
+            ref={i === 0 ? textRef : null}
+            className={styles.heroText}
+            data-slide={i}
+            style={{ willChange: 'opacity, transform' }}
+          >
+            <h1 className={styles.name}>
+              {slide.lines.map((line, j) => (
+                <span
+                  key={j}
+                  className={`${styles.nameLine} ${mounted ? styles.nameLineVisible : ''}`}
+                  style={{ transitionDelay: `${0.1 + j * 0.15}s` }}
+                >
+                  {line}
+                </span>
+              ))}
+            </h1>
+            <p
+              className={`${styles.eyebrow} ${mounted ? styles.eyebrowVisible : ''}`}
+              style={{ transitionDelay: `${0.1 + slide.lines.length * 0.15}s` }}
+            >
+              {slide.subtitle}
+            </p>
+          </div>
+        ))}
 
         <div className={styles.scrollHint}>
           <div className={styles.scrollLine} />

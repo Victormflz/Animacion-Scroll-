@@ -85,7 +85,7 @@
   left: clamp(24px, 5vw, 90px);
   z-index: 5;
   pointer-events: none;
-  will-change: opacity, transform;
+  opacity: 0;
 }
 .name { margin: 0; padding: 0; line-height: 0.88; }
 .nameLine {

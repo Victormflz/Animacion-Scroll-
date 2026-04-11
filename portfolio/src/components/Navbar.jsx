@@ -11,16 +11,20 @@ export default memo(function Navbar() {
     const t = setTimeout(() => setMounted(true), 100)
     let lastScrollY = window.scrollY
     let ticking = false
+    let hideTimeout = null
 
     const onScroll = () => {
       if (!ticking) {
         requestAnimationFrame(() => {
           const currentScrollY = window.scrollY
-          const heroSection = document.getElementById('hero')
-          const heroBottom = heroSection ? heroSection.offsetTop + heroSection.offsetHeight : 0
+          const heroSection    = document.getElementById('hero')
+          const heroBottom     = heroSection
+            ? heroSection.offsetTop + heroSection.offsetHeight
+            : 0
 
-          // Si el usuario está dentro del Hero — navbar completamente invisible
+          // Dentro del Hero — siempre invisible, instantáneo
           if (currentScrollY < heroBottom * 0.88) {
+            clearTimeout(hideTimeout)
             setVisible(false)
             setScrolled(false)
             lastScrollY = currentScrollY
@@ -28,10 +32,28 @@ export default memo(function Navbar() {
             return
           }
 
-          // Fuera del Hero — aparece solo al scrollear hacia arriba
-          const scrollingUp = currentScrollY < lastScrollY
-          setVisible(scrollingUp)
-          setScrolled(true)
+          const scrollingUp   = currentScrollY < lastScrollY
+          const delta         = Math.abs(currentScrollY - lastScrollY)
+
+          // Ignora micro-movimientos menores de 8px
+          if (delta < 8) {
+            ticking = false
+            return
+          }
+
+          if (scrollingUp) {
+            // Aparece inmediatamente al subir
+            clearTimeout(hideTimeout)
+            setVisible(true)
+            setScrolled(true)
+          } else {
+            // Al bajar espera 200ms antes de ocultarse — evita parpadeos
+            clearTimeout(hideTimeout)
+            hideTimeout = setTimeout(() => {
+              setVisible(false)
+            }, 200)
+          }
+
           lastScrollY = currentScrollY
           ticking = false
         })
@@ -40,7 +62,11 @@ export default memo(function Navbar() {
     }
 
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { window.removeEventListener('scroll', onScroll); clearTimeout(t) }
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      clearTimeout(hideTimeout)
+      clearTimeout(t)
+    }
   }, [])
 
   const scrollTo = (id) => {
