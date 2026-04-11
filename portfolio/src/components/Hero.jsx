@@ -1,87 +1,72 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import styles from './Hero.module.css'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 export default function Hero() {
   const sectionRef    = useRef(null)
   const videoRef      = useRef(null)
   const textRef       = useRef(null)
   const scrollHintRef = useRef(null)
+  const [, setProgress] = useState(0)
 
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
 
-    let target        = 0
-    let current       = 0
-    let velocity      = 0
-    let rafId
-    let lastTimestamp = null
-    let isReady       = false
+    const START = 0.05
+    let scrollTriggerInstance = null
 
-    const START = 0.05 // 5% — cambia este valor para ajustar el punto de inicio
+    const initGSAP = () => {
+      // Protección doble — nunca inicializa si duration no es válido
+      if (!video.duration || !isFinite(video.duration) || video.duration === 0) return
+      if (scrollTriggerInstance) return // evita doble inicialización
 
-    const onLoaded = () => {
-      video.play().then(() => {
-        video.pause()
-        video.currentTime = video.duration * START
-      }).catch(() => {
-        video.currentTime = video.duration * START
-      })
-      isReady = true
-    }
+      video.currentTime = video.duration * START
 
-    if (video.readyState >= 2) isReady = true
-    else video.addEventListener('loadedmetadata', onLoaded, { once: true })
+      scrollTriggerInstance = ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.3,
+        onUpdate: (self) => {
+          const mapped = START + self.progress * (1 - START)
 
-    const onScroll = () => {
-      if (!sectionRef.current) return
-      const rect = sectionRef.current.getBoundingClientRect()
-      const START = 0.05
-      const raw = Math.min(Math.max(-rect.top / (rect.height - window.innerHeight), 0), 1)
-      target = START + raw * (1 - START)
-    }
+          if (video.readyState >= 2 && isFinite(video.duration)) {
+            video.currentTime = mapped * video.duration
+          }
 
-    const tick = (timestamp) => {
-      if (!lastTimestamp) lastTimestamp = timestamp
-      const rawDelta = (timestamp - lastTimestamp) / 1000
-      const delta    = Math.min(rawDelta, 0.05)
-      lastTimestamp  = timestamp
+          if (textRef.current) {
+            const t = Math.min(self.progress / 0.25, 1)
+            const ease = t * t * (3 - 2 * t)
+            textRef.current.style.opacity = 1 - ease
+            textRef.current.style.transform = `translateY(${ease * -120}vh)`
+          }
 
-      const diff    = target - current
-      const spring  = diff * 18
-      const damping = velocity * 7
+          if (scrollHintRef.current) {
+            scrollHintRef.current.style.opacity = Math.max(0, 1 - self.progress / 0.08)
+          }
 
-      velocity += (spring - damping) * delta
-      current  += velocity * delta
-      current   = Math.min(Math.max(current, 0), 1)
-
-      if (isReady && video.readyState >= 2) {
-        const newTime = current * video.duration
-        if (Math.abs(newTime - video.currentTime) > 0.001) {
-          video.currentTime = newTime
+          setProgress(mapped)
         }
-      }
-
-      if (textRef.current) {
-        const t    = Math.min(current / 0.25, 1)
-        const ease = t * t * (3 - 2 * t)
-        textRef.current.style.opacity   = 1 - ease
-        textRef.current.style.transform = `translateY(${ease * -120}vh)`
-      }
-
-      if (scrollHintRef.current) {
-        scrollHintRef.current.style.opacity = Math.max(0, 1 - current / 0.08)
-      }
-
-      rafId = requestAnimationFrame(tick)
+      })
     }
 
-    window.addEventListener('scroll', onScroll, { passive: true })
-    rafId = requestAnimationFrame(tick)
+    // Espera a que el vídeo tenga metadatos válidos
+    if (video.readyState >= 1 && isFinite(video.duration)) {
+      initGSAP()
+    } else {
+      video.addEventListener('loadedmetadata', initGSAP, { once: true })
+      // Fallback — si loadedmetadata ya disparó pero readyState no lo refleja
+      video.addEventListener('canplay', initGSAP, { once: true })
+    }
 
     return () => {
-      window.removeEventListener('scroll', onScroll)
-      cancelAnimationFrame(rafId)
+      if (scrollTriggerInstance) scrollTriggerInstance.kill()
+      video.removeEventListener('loadedmetadata', initGSAP)
+      video.removeEventListener('canplay', initGSAP)
     }
   }, [])
 
@@ -105,6 +90,11 @@ export default function Hero() {
           playsInline
           preload="metadata"
           fetchPriority="high"
+          onLoadedMetadata={() => {
+            if (videoRef.current) {
+              videoRef.current.currentTime = videoRef.current.duration * 0.05
+            }
+          }}
           style={{
             position: 'absolute',
             inset: 0,
