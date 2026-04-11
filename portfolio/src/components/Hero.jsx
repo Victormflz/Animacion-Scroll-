@@ -89,7 +89,8 @@ export default function Hero() {
       setProgress(progress)
 
       // Sistema de 3 posiciones para cada slide
-      // Pos1 = abajo (actual), Pos2 = centro, Pos3 = arriba (fade out)
+      // Las posiciones se expresan en vh desde abajo (bottom)
+      // Pos1 = ~7vh, Pos2 = ~50vh (centro) → ~50% desde bottom, Pos3 = ~92vh (arriba)
       slides.forEach((slide, i) => {
         const el = document.querySelector(`[data-slide="${i}"]`)
         if (!el) return
@@ -98,89 +99,108 @@ export default function Hero() {
         const range = end - start
         const raw   = (progress - start) / range
 
-        // Fuera del rango: ocultar completamente
+        // Fuera del rango: ocultar
         if (raw < -0.02 || raw > 1.02) {
           el.style.opacity = 0
           return
         }
 
+        el.style.opacity = 1
+
         const p  = Math.max(0, Math.min(raw, 1))
         const ss = (t) => t * t * (3 - 2 * t)
-
-        el.style.opacity   = 1
-        el.style.transform = 'none'
-        el.style.filter    = 'none'
 
         const h1El = el.children[0]  // h1.name
         const pEl  = el.children[1]  // p.eyebrow
 
-        // ── TÍTULO: Pos1 → Pos2 (crece) → Pos3 (fade) ──────────
-        let titleY = 0, titleScale = 1, titleOpacity = 0
+        // Posiciones fijas (bottom en vh)
+        const POS1_BOTTOM = 7    // abajo
+        const POS2_BOTTOM = 42   // centro exacto (título grande ~altura≈8vh a escala 1.5)
+        const POS3_BOTTOM = 93   // arriba
+
+        // ── TÍTULO ───────────────────────────────────────────────
+        let titleBottom = POS1_BOTTOM
+        let titleScale  = 1
+        let titleOpacity = 0
+        let titleCenterX = 0  // 0 = izquierda, 1 = centrado
 
         if (p < 0.10) {
-          // Entrada en Pos1
           const t      = i === 0 ? 1 : ss(p / 0.10)
           titleOpacity = t
-          titleY       = 0
+          titleBottom  = POS1_BOTTOM
           titleScale   = 1
+          titleCenterX = 0
         } else if (p < 0.40) {
-          // Pos1 → Pos2, crece a 1.5×
+          // Pos1 → Pos2, crece a 1.5×, se centra
           const t      = ss((p - 0.10) / 0.30)
-          titleY       = -43 * t
-          titleScale   = 1 + 0.5 * t
           titleOpacity = 1
+          titleBottom  = POS1_BOTTOM + (POS2_BOTTOM - POS1_BOTTOM) * t
+          titleScale   = 1 + 0.5 * t
+          titleCenterX = t
         } else if (p < 0.55) {
           // Pausa en Pos2
-          titleY       = -43
-          titleScale   = 1.5
           titleOpacity = 1
+          titleBottom  = POS2_BOTTOM
+          titleScale   = 1.5
+          titleCenterX = 1
         } else if (p < 0.80) {
           // Pos2 → Pos3, encoje y desaparece
           const t      = ss((p - 0.55) / 0.25)
-          titleY       = -43 - 47 * t   // -43 → -90vh
-          titleScale   = 1.5 - 0.7 * t  // 1.5 → 0.8
           titleOpacity = 1 - t
+          titleBottom  = POS2_BOTTOM + (POS3_BOTTOM - POS2_BOTTOM) * t
+          titleScale   = 1.5 - 0.7 * t
+          titleCenterX = 1 - t
         } else {
-          titleY = -90; titleScale = 0.8; titleOpacity = 0
+          titleOpacity = 0; titleBottom = POS3_BOTTOM; titleScale = 0.8; titleCenterX = 0
         }
 
         if (h1El) {
-          h1El.style.transform = `translateY(${titleY}vh) scale(${titleScale})`
+          // Interpolación de left: izquierda (5vw) → centro (50%)
+          // Usamos transform translateX para centrar
+          const xShift = titleCenterX * 50   // 0 → 50: va al centro pero con transform
+          h1El.style.bottom    = `${titleBottom}vh`
+          h1El.style.left      = `clamp(24px, 5vw, 90px)`
+          h1El.style.transform = `translateX(${(titleCenterX * 10)}vw) scale(${titleScale})`
+          h1El.style.transformOrigin = 'left center'
           h1El.style.opacity   = titleOpacity
         }
 
-        // ── SUBTÍTULO: espera en Pos1, luego sube Pos2 → Pos3 ───
-        let subY = 0, subScale = 1, subOpacity = 0
+        // ── SUBTÍTULO ─────────────────────────────────────────────
+        let subBottom  = POS1_BOTTOM - 5
+        let subScale   = 1
+        let subOpacity = 0
 
         if (p < 0.10) {
-          // Entrada en Pos1
           const t    = i === 0 ? 1 : ss(p / 0.10)
           subOpacity = t
-          subY       = 0
+          subBottom  = POS1_BOTTOM - 5
           subScale   = 1
         } else if (p < 0.60) {
           // Espera en Pos1 mientras el título sube
-          subY       = 0
-          subScale   = 1
           subOpacity = 1
+          subBottom  = POS1_BOTTOM - 5
+          subScale   = 1
         } else if (p < 0.80) {
           // Pos1 → Pos2 (sutil crecimiento)
           const t    = ss((p - 0.60) / 0.20)
-          subY       = -43 * t
-          subScale   = 1 + 0.15 * t
           subOpacity = 1
+          subBottom  = (POS1_BOTTOM - 5) + (POS2_BOTTOM - (POS1_BOTTOM - 5)) * t
+          subScale   = 1 + 0.15 * t
         } else if (p < 0.95) {
           // Pos2 → Pos3, desaparece
           const t    = ss((p - 0.80) / 0.15)
-          subY       = -43 - 47 * t     // -43 → -90vh
-          subScale   = 1.15 - 0.35 * t  // 1.15 → 0.8
           subOpacity = 1 - t
+          subBottom  = POS2_BOTTOM + (POS3_BOTTOM - POS2_BOTTOM) * t
+          subScale   = 1.15 - 0.35 * t
         } else {
-          subY = -90; subScale = 0.8; subOpacity = 0
+          subOpacity = 0; subBottom = POS3_BOTTOM; subScale = 0.8
         }
 
         if (pEl) {
-          pEl.style.transform = `translateY(${subY}vh) scale(${subScale})`
+          pEl.style.bottom    = `${subBottom}vh`
+          pEl.style.left      = `clamp(24px, 5vw, 90px)`
+          pEl.style.transform = `scale(${subScale})`
+          pEl.style.transformOrigin = 'left center'
           pEl.style.opacity   = subOpacity
         }
       })

@@ -16,7 +16,7 @@
   height: 100vh;
   height: 100dvh;
   height: calc(var(--vh, 1vh) * 100);
-  overflow: hidden;
+  overflow: clip;
   background: #07080f;
 }
 
@@ -81,13 +81,19 @@
 /* Nombre */
 .heroText {
   position: absolute;
-  bottom: clamp(32px, 7vh, 90px);
-  left: clamp(24px, 5vw, 90px);
+  inset: 0;
   z-index: 5;
   pointer-events: none;
-  opacity: 0;
 }
-.name { margin: 0; padding: 0; line-height: 0.88; }
+.name {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  line-height: 0.88;
+  left: clamp(24px, 5vw, 90px);
+  bottom: clamp(32px, 7vh, 90px);
+  will-change: bottom, opacity, transform;
+}
 .nameLine {
   font-family: var(--font-display);
   font-size: clamp(150px, 24vw, 340px);
@@ -108,18 +114,19 @@
 }
 
 .eyebrow {
+  position: absolute;
   font-family: var(--font-body);
   font-size: clamp(13px, 1.4vw, 16px);
   font-weight: 400;
   letter-spacing: 0.35em;
   text-transform: uppercase;
   color: rgba(255,255,255,0.45);
-  margin: clamp(16px, 2.5vh, 28px) 0 0 0;
   white-space: nowrap;
+  left: clamp(24px, 5vw, 90px);
+  bottom: calc(clamp(32px, 7vh, 90px) - 48px);
+  will-change: bottom, opacity, transform;
   opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.8s ease 0.5s,
-              transform 0.8s ease 0.5s;
+  transition: opacity 0.8s ease 0.5s;
 }
 .eyebrowVisible {
   opacity: 1;
