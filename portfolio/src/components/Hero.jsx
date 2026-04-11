@@ -314,16 +314,16 @@ export default function Hero() {
           className={`${styles.scrollIndicator} ${progress > 0.05 ? styles.scrollIndicatorHidden : ''}`}
         >
           <svg
-            width="18"
-            height="18"
-            viewBox="0 0 18 18"
+            width="24"
+            height="14"
+            viewBox="0 0 24 14"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
             <path
-              d="M9 3L9 15M9 3L4 8M9 3L14 8"
-              stroke="rgba(255,255,255,0.7)"
-              strokeWidth="1"
+              d="M2 2L12 12L22 2"
+              stroke="rgba(255,255,255,0.6)"
+              strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
