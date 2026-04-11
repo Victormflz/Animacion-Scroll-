@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import styles from './Navbar.module.css'
 
-export default function Navbar() {
+export default memo(function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -55,7 +55,11 @@ export default function Navbar() {
   ]
 
   return (
-    <nav className={`${styles.nav} ${scrolled ? styles.scrolled : ''} ${mounted ? styles.mounted : ''} ${visible ? styles.visible : styles.hidden}`}>
+    <nav
+      role="navigation"
+      aria-label="Navegación principal"
+      className={`${styles.nav} ${scrolled ? styles.scrolled : ''} ${mounted ? styles.mounted : ''} ${visible ? styles.visible : styles.hidden}`}
+    >
 
       {/* LEFT — Avatar + Nombre */}
       <div className={styles.left}>
@@ -95,13 +99,15 @@ export default function Navbar() {
           className={`${styles.burger} ${menuOpen ? styles.burgerOpen : ''}`}
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Menú"
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
         >
           <span /><span /><span />
         </button>
       </div>
 
       {/* MENÚ MÓVIL fullscreen */}
-      <div className={`${styles.mobileMenu} ${menuOpen ? styles.mobileMenuOpen : ''}`}>
+      <div id="mobile-menu" className={`${styles.mobileMenu} ${menuOpen ? styles.mobileMenuOpen : ''}`}>
         {links.map(l => (
           <button key={l.id} className={styles.mobileLink} onClick={() => scrollTo(l.id)}>
             {l.label}
@@ -114,4 +120,4 @@ export default function Navbar() {
 
     </nav>
   )
-}
+})

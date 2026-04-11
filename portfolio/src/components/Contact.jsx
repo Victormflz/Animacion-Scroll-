@@ -5,10 +5,16 @@ import styles from './Contact.module.css'
 export default memo(function Contact() {
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const [sent, setSent] = useState(false)
+  const [sending, setSending] = useState(false)
   const [ref, inView] = useInView()
 
   const handle = (e) => setForm({ ...form, [e.target.name]: e.target.value })
-  const submit = (e) => { e.preventDefault(); setSent(true) }
+  const submit = (e) => {
+    e.preventDefault()
+    if (sending) return
+    setSending(true)
+    setSent(true)
+  }
 
   return (
     <div className={styles.section}>
@@ -32,34 +38,40 @@ export default memo(function Contact() {
         ) : (
           <form className={styles.form} onSubmit={submit}>
             <div className={styles.field}>
-              <label className={styles.label}>Nombre</label>
+              <label className={styles.label} htmlFor="contact-name">Nombre</label>
               <input
+                id="contact-name"
                 type="text" name="name" required
+                autoComplete="name"
                 className={styles.input}
                 value={form.name} onChange={handle}
                 placeholder="Tu nombre"
               />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Email</label>
+              <label className={styles.label} htmlFor="contact-email">Email</label>
               <input
+                id="contact-email"
                 type="email" name="email" required
+                autoComplete="email"
                 className={styles.input}
                 value={form.email} onChange={handle}
                 placeholder="tu@email.com"
               />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Mensaje</label>
+              <label className={styles.label} htmlFor="contact-message">Mensaje</label>
               <textarea
+                id="contact-message"
                 name="message" required rows={5}
+                autoComplete="off"
                 className={styles.textarea}
                 value={form.message} onChange={handle}
                 placeholder="Cuéntame tu proyecto..."
               />
             </div>
-            <button type="submit" className={styles.btn}>
-              Enviar mensaje
+            <button type="submit" className={styles.btn} disabled={sending}>
+              {sending ? 'Enviando...' : 'Enviar mensaje'}
             </button>
           </form>
         )}

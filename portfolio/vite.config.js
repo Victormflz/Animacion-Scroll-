@@ -6,11 +6,15 @@ export default defineConfig({
   build: {
     target: 'esnext',
     cssMinify: true,
+    sourcemap: false,
     rollupOptions: {
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
             return 'react'
+          }
+          if (id.includes('node_modules/gsap')) {
+            return 'gsap'
           }
         },
       },
@@ -18,7 +22,5 @@ export default defineConfig({
   },
   server: {
     host: true,
-    port: 3000,
-    allowedHosts: true,
   },
 })

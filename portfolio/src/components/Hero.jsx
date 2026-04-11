@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import styles from './Hero.module.css'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -10,28 +10,46 @@ export default function Hero() {
   const videoRef      = useRef(null)
   const textRef       = useRef(null)
   const scrollHintRef = useRef(null)
-  const [, setProgress] = useState(0)
+  const progressRef = useRef(0)
+
+  useEffect(() => {
+    const video = videoRef.current
+    const section = sectionRef.current
+    if (!video || !section) return
+
+    const adjustSectionHeight = () => {
+      if (!video.duration || !isFinite(video.duration)) return
+      // Cada segundo de vídeo = 80px de scroll — ajusta este valor a tu gusto
+      const PX_PER_SECOND = 80
+      const totalHeight = window.innerHeight + (video.duration * PX_PER_SECOND)
+      section.style.height = `${totalHeight}px`
+    }
+
+    if (video.readyState >= 1 && isFinite(video.duration)) {
+      adjustSectionHeight()
+    } else {
+      video.addEventListener('loadedmetadata', adjustSectionHeight, { once: true })
+    }
+
+    return () => video.removeEventListener('loadedmetadata', adjustSectionHeight)
+  }, [])
 
   useEffect(() => {
     const setVH = () => {
       const vh = window.innerHeight * 0.01
       document.documentElement.style.setProperty('--vh', `${vh}px`)
     }
+    const onOrientationChange = () => setTimeout(setVH, 200)
 
-    // Ejecuta inmediatamente
     setVH()
-
-    // Escucha cambios — incluyendo cuando Safari oculta/muestra su barra
     window.addEventListener('resize', setVH, { passive: true })
     window.addEventListener('scroll', setVH, { passive: true })
-    window.addEventListener('orientationchange', () => {
-      setTimeout(setVH, 200)
-    }, { passive: true })
+    window.addEventListener('orientationchange', onOrientationChange, { passive: true })
 
     return () => {
       window.removeEventListener('resize', setVH)
       window.removeEventListener('scroll', setVH)
-      window.removeEventListener('orientationchange', setVH)
+      window.removeEventListener('orientationchange', onOrientationChange)
     }
   }, [])
 
@@ -40,61 +58,63 @@ export default function Hero() {
     if (!video) return
 
     const START = 0.05
-    let scrollTriggerInstance = null
+    let ctx = null
 
     const initGSAP = () => {
-      // Protección doble — nunca inicializa si duration no es válido
       if (!video.duration || !isFinite(video.duration) || video.duration === 0) return
-      if (scrollTriggerInstance) return // evita doble inicialización
+      if (ctx) return // evita doble inicialización
 
       video.currentTime = video.duration * START
 
-      scrollTriggerInstance = ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 0.3,
-        onUpdate: (self) => {
-          const mapped = START + self.progress * (1 - START)
+      ctx = gsap.context(() => {
+        ScrollTrigger.create({
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.3,
+          onUpdate: (self) => {
+            const mapped = START + self.progress * (1 - START)
 
-          if (video.readyState >= 2 && isFinite(video.duration)) {
-            video.currentTime = mapped * video.duration
+            if (video.readyState >= 2 && isFinite(video.duration)) {
+              video.currentTime = mapped * video.duration
+            }
+
+            if (textRef.current) {
+              const t = Math.min(self.progress / 0.25, 1)
+              const ease = t * t * (3 - 2 * t)
+              textRef.current.style.opacity = 1 - ease
+              textRef.current.style.transform = `translateY(${ease * -120}vh)`
+            }
+
+            if (scrollHintRef.current) {
+              scrollHintRef.current.style.opacity = Math.max(0, 1 - self.progress / 0.08)
+            }
+
+            progressRef.current = mapped
           }
-
-          if (textRef.current) {
-            const t = Math.min(self.progress / 0.25, 1)
-            const ease = t * t * (3 - 2 * t)
-            textRef.current.style.opacity = 1 - ease
-            textRef.current.style.transform = `translateY(${ease * -120}vh)`
-          }
-
-          if (scrollHintRef.current) {
-            scrollHintRef.current.style.opacity = Math.max(0, 1 - self.progress / 0.08)
-          }
-
-          setProgress(mapped)
-        }
+        })
       })
+
+      // Refresca ScrollTrigger tras el primer paint completo
+      setTimeout(() => ScrollTrigger.refresh(), 300)
     }
 
-    // Espera a que el vídeo tenga metadatos válidos
     if (video.readyState >= 1 && isFinite(video.duration)) {
       initGSAP()
     } else {
       video.addEventListener('loadedmetadata', initGSAP, { once: true })
-      // Fallback — si loadedmetadata ya disparó pero readyState no lo refleja
       video.addEventListener('canplay', initGSAP, { once: true })
     }
 
     return () => {
-      if (scrollTriggerInstance) scrollTriggerInstance.kill()
+      if (ctx) ctx.revert()
       video.removeEventListener('loadedmetadata', initGSAP)
       video.removeEventListener('canplay', initGSAP)
     }
   }, [])
 
   return (
-    <section ref={sectionRef} style={{ height: '500vh', position: 'relative' }}>
+    <section ref={sectionRef} className={styles.section}>
       <div
         className={styles.sticky}
         style={{ touchAction: 'pan-y' }}
@@ -104,6 +124,8 @@ export default function Hero() {
           src="/hero.mp4"
           muted
           playsInline
+          webkit-playsinline="true"
+          aria-hidden="true"
           preload="metadata"
           className={styles.video}
           onLoadedMetadata={() => {

@@ -1,5 +1,6 @@
 .section {
-  height: 500vh;
+  /* height se calcula dinámicamente en JS según la duración del vídeo */
+  min-height: 100vh;
   position: relative;
   background: #07080f;
 }
