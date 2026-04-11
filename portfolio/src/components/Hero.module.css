@@ -91,7 +91,7 @@
 .nameLine {
   display: block;
   font-family: var(--font-display);
-  font-size: clamp(48px, 8vw, 120px);
+  font-size: clamp(36px, 7vw, 110px);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 0.88;
@@ -107,9 +107,9 @@
 }
 .eyebrow {
   font-family: var(--font-display);
-  font-size: clamp(9px, 1vw, 11px);
+  font-size: clamp(10px, 1.1vw, 12px);
   font-weight: 400;
-  letter-spacing: 0.45em;
+  letter-spacing: 0.35em;
   text-transform: uppercase;
   color: rgba(255,255,255,0.45);
   margin: clamp(8px, 1.5vh, 14px) 0 0 0;
@@ -123,10 +123,23 @@
   transform: translateY(0);
 }
 
+/* Tablet */
 @media (max-width: 768px) {
   .nameLine {
-    font-size: clamp(40px, 12vw, 68px);
+    font-size: clamp(28px, 9.5vw, 48px);
     letter-spacing: -0.02em;
+  }
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+  }
+}
+
+/* Móvil pequeño */
+@media (max-width: 390px) {
+  .nameLine {
+    font-size: clamp(24px, 8.5vw, 36px);
+    letter-spacing: -0.01em;
   }
 }
 
