@@ -88,67 +88,101 @@ export default function Hero() {
       const progress = currentFrame.current / FRAME_COUNT
       setProgress(progress)
 
-      // Anima cada slide según su rango de scroll
+      // Sistema de 3 posiciones para cada slide
+      // Pos1 = abajo (actual), Pos2 = centro, Pos3 = arriba (fade out)
       slides.forEach((slide, i) => {
         const el = document.querySelector(`[data-slide="${i}"]`)
         if (!el) return
 
         const { start, end } = slide
-        const fadeZone = 0.08  // era 0.04 — el fade empieza más tarde
+        const range = end - start
+        const raw   = (progress - start) / range
 
-        let opacity    = 0
-        let translateY = 0
-        let blur       = 0
-        let scale      = 1
-
-        if (i === 0) {
-          if (progress < end - fadeZone) {
-            const t    = progress / (end - fadeZone)
-            const ease = t * t * (3 - 2 * t)
-            opacity    = progress < 0.05 ? 1 : Math.max(0, 1 - ease * 0.3)
-            translateY = ease * -100
-            blur       = ease * 2
-          } else if (progress < end) {
-            const t    = (progress - (end - fadeZone)) / fadeZone
-            const ease = t * t * (3 - 2 * t)
-            opacity    = 1 - ease
-            translateY = -100
-            blur       = ease * 12
-            scale      = 1 - ease * 0.05
-          } else {
-            opacity = 0; translateY = -100; blur = 12
-          }
-        } else {
-          if (progress < start) {
-            opacity = 0; translateY = 40; blur = 8
-          } else if (progress < start + fadeZone) {
-            const t    = (progress - start) / fadeZone
-            const ease = t * t * (3 - 2 * t)
-            opacity    = ease
-            translateY = (1 - ease) * 40
-            blur       = (1 - ease) * 8
-            scale      = 0.97 + ease * 0.03
-          } else if (progress < end - fadeZone) {
-            const t    = (progress - (start + fadeZone)) / (end - fadeZone - start - fadeZone)
-            const ease = t * t * (3 - 2 * t)
-            opacity    = Math.max(0, 1 - ease * 0.25)
-            translateY = ease * -100
-            blur       = ease * 2
-          } else if (progress < end) {
-            const t    = (progress - (end - fadeZone)) / fadeZone
-            const ease = t * t * (3 - 2 * t)
-            opacity    = 1 - ease
-            translateY = -100
-            blur       = ease * 12
-            scale      = 1 - ease * 0.05
-          } else {
-            opacity = 0; translateY = -100; blur = 12
-          }
+        // Fuera del rango: ocultar completamente
+        if (raw < -0.02 || raw > 1.02) {
+          el.style.opacity = 0
+          return
         }
 
-        el.style.opacity   = opacity
-        el.style.transform = `translateY(${translateY}vh) scale(${scale})`
-        el.style.filter    = `blur(${blur}px)`
+        const p  = Math.max(0, Math.min(raw, 1))
+        const ss = (t) => t * t * (3 - 2 * t)
+
+        el.style.opacity   = 1
+        el.style.transform = 'none'
+        el.style.filter    = 'none'
+
+        const h1El = el.children[0]  // h1.name
+        const pEl  = el.children[1]  // p.eyebrow
+
+        // ── TÍTULO: Pos1 → Pos2 (crece) → Pos3 (fade) ──────────
+        let titleY = 0, titleScale = 1, titleOpacity = 0
+
+        if (p < 0.10) {
+          // Entrada en Pos1
+          const t      = i === 0 ? 1 : ss(p / 0.10)
+          titleOpacity = t
+          titleY       = 0
+          titleScale   = 1
+        } else if (p < 0.40) {
+          // Pos1 → Pos2, crece a 1.5×
+          const t      = ss((p - 0.10) / 0.30)
+          titleY       = -43 * t
+          titleScale   = 1 + 0.5 * t
+          titleOpacity = 1
+        } else if (p < 0.55) {
+          // Pausa en Pos2
+          titleY       = -43
+          titleScale   = 1.5
+          titleOpacity = 1
+        } else if (p < 0.80) {
+          // Pos2 → Pos3, encoje y desaparece
+          const t      = ss((p - 0.55) / 0.25)
+          titleY       = -43 - 47 * t   // -43 → -90vh
+          titleScale   = 1.5 - 0.7 * t  // 1.5 → 0.8
+          titleOpacity = 1 - t
+        } else {
+          titleY = -90; titleScale = 0.8; titleOpacity = 0
+        }
+
+        if (h1El) {
+          h1El.style.transform = `translateY(${titleY}vh) scale(${titleScale})`
+          h1El.style.opacity   = titleOpacity
+        }
+
+        // ── SUBTÍTULO: espera en Pos1, luego sube Pos2 → Pos3 ───
+        let subY = 0, subScale = 1, subOpacity = 0
+
+        if (p < 0.10) {
+          // Entrada en Pos1
+          const t    = i === 0 ? 1 : ss(p / 0.10)
+          subOpacity = t
+          subY       = 0
+          subScale   = 1
+        } else if (p < 0.60) {
+          // Espera en Pos1 mientras el título sube
+          subY       = 0
+          subScale   = 1
+          subOpacity = 1
+        } else if (p < 0.80) {
+          // Pos1 → Pos2 (sutil crecimiento)
+          const t    = ss((p - 0.60) / 0.20)
+          subY       = -43 * t
+          subScale   = 1 + 0.15 * t
+          subOpacity = 1
+        } else if (p < 0.95) {
+          // Pos2 → Pos3, desaparece
+          const t    = ss((p - 0.80) / 0.15)
+          subY       = -43 - 47 * t     // -43 → -90vh
+          subScale   = 1.15 - 0.35 * t  // 1.15 → 0.8
+          subOpacity = 1 - t
+        } else {
+          subY = -90; subScale = 0.8; subOpacity = 0
+        }
+
+        if (pEl) {
+          pEl.style.transform = `translateY(${subY}vh) scale(${subScale})`
+          pEl.style.opacity   = subOpacity
+        }
       })
 
       if (progressRef.current) {
