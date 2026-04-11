@@ -92,27 +92,31 @@ export default function Hero() {
         if (!el) return
 
         const { start, end } = slide
-        const fadeZone = 0.06
+        const fadeZone = 0.04
 
         let opacity    = 0
         let translateY = 0
 
         if (i === 0) {
-          // Primer slide — visible desde el frame 0, no espera al scroll
           if (progress < end - fadeZone) {
-            opacity    = 1
-            translateY = 0
+            // Viaja desde 0 hasta -100vh mientras el scroll avanza
+            const t    = progress / (end - fadeZone)
+            const ease = t * t * (3 - 2 * t)
+            opacity    = progress < 0.05 ? 1 : Math.max(0, 1 - ease * 0.3)
+            translateY = ease * -100  // viaja hacia arriba en vh
           } else if (progress < end) {
+            // Fade out final al llegar arriba
             const t    = (progress - (end - fadeZone)) / fadeZone
             const ease = t * t * (3 - 2 * t)
             opacity    = 1 - ease
-            translateY = ease * -120
+            translateY = -100
           } else {
             opacity    = 0
-            translateY = -120
+            translateY = -100
           }
+          el.style.opacity   = opacity
+          el.style.transform = `translateY(${translateY}vh)`
         } else {
-          // Resto de slides — comportamiento normal
           if (progress < start) {
             opacity    = 0
             translateY = 40
@@ -122,21 +126,23 @@ export default function Hero() {
             opacity    = ease
             translateY = (1 - ease) * 40
           } else if (progress < end - fadeZone) {
-            opacity    = 1
-            translateY = 0
+            // Viaja hacia arriba mientras avanza el scroll
+            const t    = (progress - (start + fadeZone)) / (end - fadeZone - start - fadeZone)
+            const ease = t * t * (3 - 2 * t)
+            opacity    = Math.max(0, 1 - ease * 0.25)
+            translateY = ease * -100
           } else if (progress < end) {
             const t    = (progress - (end - fadeZone)) / fadeZone
             const ease = t * t * (3 - 2 * t)
             opacity    = 1 - ease
-            translateY = ease * -120
+            translateY = -100
           } else {
             opacity    = 0
-            translateY = -120
+            translateY = -100
           }
+          el.style.opacity   = opacity
+          el.style.transform = `translateY(${translateY}vh)`
         }
-
-        el.style.opacity   = opacity
-        el.style.transform = `translateY(${translateY}${translateY <= -80 ? 'vh' : 'px'})`
       })
 
       if (progressRef.current) {
