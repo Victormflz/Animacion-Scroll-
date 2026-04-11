@@ -40,7 +40,7 @@ section {
 
 html {
   background: #07080f;
-  overflow-x: hidden;
+  overflow-x: clip;
   /* Clave para Safari iOS */
   height: -webkit-fill-available;
 }
@@ -50,7 +50,7 @@ body {
   color: var(--white);
   font-family: var(--font-body);
   font-weight: 400;
-  overflow-x: hidden;
+  overflow-x: clip;
   cursor: none;
   overscroll-behavior: none;
   /* Elimina el rebote elástico de Safari que expone el fondo */
