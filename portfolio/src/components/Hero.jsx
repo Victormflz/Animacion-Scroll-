@@ -160,7 +160,10 @@ export default function Hero() {
         const t    = Math.max(0, Math.min((progress - 0.85) / 0.15, 1))
         const ease = t * t * (3 - 2 * t)
         const scale = 1 + ease * 6
-        const blur  = ease * 20
+        // Blur empieza más tarde (90%) y es más sutil (8px máx)
+        const tBlur = Math.max(0, Math.min((progress - 0.90) / 0.10, 1))
+        const easeBlur = tBlur * tBlur * (3 - 2 * tBlur)
+        const blur  = easeBlur * 8
         zoomRef.current.style.transform       = `scale(${scale})`
         zoomRef.current.style.filter          = `blur(${blur}px)`
         zoomRef.current.style.transformOrigin = '50% 80%'
