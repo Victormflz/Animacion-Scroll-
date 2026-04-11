@@ -92,7 +92,7 @@ export default function Hero() {
         if (!el) return
 
         const { start, end } = slide
-        const fadeZone = 0.04
+        const fadeZone = 0.08  // era 0.04 — el fade empieza más tarde
 
         let opacity    = 0
         let translateY = 0
@@ -332,7 +332,7 @@ export default function Hero() {
           >
             <path
               d="M2 2L12 12L22 2"
-              stroke="rgba(255,255,255,0.6)"
+              stroke="rgba(255,255,255,0.25)"
               strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
