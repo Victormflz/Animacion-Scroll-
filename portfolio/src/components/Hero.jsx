@@ -38,7 +38,7 @@ export default function Hero() {
     const canvas  = canvasRef.current
     if (!section || !canvas) return
 
-    section.style.height = `${window.innerHeight + FRAME_COUNT * 8}px`
+    section.style.height = `${window.innerHeight + FRAME_COUNT * 5}px`
 
     const images = []
     let loadedCount = 0
@@ -77,7 +77,7 @@ export default function Hero() {
       const diff    = target - current
 
       if (Math.abs(diff) > 0.1) {
-        currentFrame.current += diff * 0.12
+        currentFrame.current += diff * 0.18
         const idx = Math.min(Math.max(Math.round(currentFrame.current), 0), FRAME_COUNT - 1)
         const frames = framesRef.current
         if (frames[idx]) ctx.drawImage(frames[idx], 0, 0)
@@ -181,7 +181,7 @@ export default function Hero() {
     const applyVelocity = () => {
       if (Math.abs(velocity) < 0.5) { velocity = 0; return }
       window.scrollBy({ top: velocity, behavior: 'instant' })
-      velocity *= 0.85
+      velocity *= 0.80
       rafVel = requestAnimationFrame(applyVelocity)
     }
 
@@ -192,8 +192,8 @@ export default function Hero() {
       if (e.deltaY < 0 && p <= 0.01) return
       e.preventDefault()
       cancelAnimationFrame(rafVel)
-      velocity += e.deltaY * 0.6
-      velocity  = Math.max(Math.min(velocity, 80), -80)
+      velocity += e.deltaY * 0.9
+      velocity  = Math.max(Math.min(velocity, 120), -120)
       rafVel = requestAnimationFrame(applyVelocity)
     }
 
