@@ -16,10 +16,13 @@ export default function Hero() {
     const setVH = () => {
       const vh = window.innerHeight * 0.01
       document.documentElement.style.setProperty('--vh', `${vh}px`)
+      // Fuerza también el alto del sticky directamente en el DOM
+      const sticky = document.querySelector('[data-hero-sticky]')
+      if (sticky) sticky.style.height = `${window.innerHeight}px`
     }
     setVH()
-    window.addEventListener('resize', setVH)
-    window.addEventListener('orientationchange', setVH)
+    window.addEventListener('resize', setVH, { passive: true })
+    window.addEventListener('orientationchange', () => setTimeout(setVH, 100), { passive: true })
     return () => {
       window.removeEventListener('resize', setVH)
       window.removeEventListener('orientationchange', setVH)
@@ -86,7 +89,7 @@ export default function Hero() {
 
   return (
     <section ref={sectionRef} style={{ height: '500vh', position: 'relative' }}>
-      <div style={{
+      <div data-hero-sticky style={{
         position: 'sticky',
         top: 0,
         height: '100vh',
@@ -111,15 +114,16 @@ export default function Hero() {
           }}
           style={{
             position: 'absolute',
-            inset: 0,
+            top: 0,
+            left: 0,
             width: '100%',
             height: '100%',
             objectFit: 'cover',
             objectPosition: 'center center',
             transform: 'translateZ(0)',
             willChange: 'contents',
-            backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
+            backfaceVisibility: 'hidden',
           }}
         />
 

@@ -34,21 +34,23 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  height: 100%;
   height: -webkit-fill-available;
   background: #07080f;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
 }
 
 body {
-  min-height: 100vh;
-  min-height: -webkit-fill-available;
+  height: 100%;
   background: #07080f;
   color: var(--white);
   font-family: var(--font-body);
   font-weight: 400;
   overflow-x: hidden;
   cursor: none;
-  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 :root {
@@ -77,3 +79,10 @@ body {
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 2px; }
+
+/* Fix barra negra iOS Safari */
+@supports (-webkit-touch-callout: none) {
+  [data-hero-sticky] {
+    height: -webkit-fill-available !important;
+  }
+}
