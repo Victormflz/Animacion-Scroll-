@@ -1,27 +1,34 @@
-import { useEffect, useRef } from 'react'
-import styles from './Hero.module.css'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import styles from './Hero.module.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
 export default function Hero() {
-  const sectionRef    = useRef(null)
-  const videoRef      = useRef(null)
-  const textRef       = useRef(null)
-  const scrollHintRef = useRef(null)
-  const progressRef   = useRef(0)
-  const targetRef     = useRef(0)
+  const sectionRef  = useRef(null)
+  const videoRef    = useRef(null)
+  const textRef     = useRef(null)
+  const targetRef   = useRef(0)
+  const touchStartY = useRef(0)
+  const [progress, setProgress] = useState(0)
+  const [mounted, setMounted]   = useState(false)
 
+  // Reveal de texto al montar
   useEffect(() => {
-    const video = videoRef.current
+    const t = setTimeout(() => setMounted(true), 100)
+    return () => clearTimeout(t)
+  }, [])
+
+  // Altura dinámica de la sección según duración del vídeo
+  useEffect(() => {
+    const video   = videoRef.current
     const section = sectionRef.current
     if (!video || !section) return
 
     const setHeight = () => {
       if (!isFinite(video.duration) || video.duration === 0) return
-      const PX_PER_SECOND = 100
-      section.style.height = `${window.innerHeight + video.duration * PX_PER_SECOND}px`
+      section.style.height = `${window.innerHeight + video.duration * 100}px`
     }
 
     if (video.readyState >= 1 && isFinite(video.duration)) setHeight()
@@ -30,11 +37,61 @@ export default function Hero() {
     return () => video.removeEventListener('loadedmetadata', setHeight)
   }, [])
 
+  // GSAP ScrollTrigger — scrubbing del vídeo
+  useEffect(() => {
+    const video   = videoRef.current
+    const section = sectionRef.current
+    if (!video || !section) return
+
+    let ctx
+
+    const init = () => {
+      if (!isFinite(video.duration) || video.duration === 0) return
+      video.currentTime = video.duration * 0.05
+
+      ctx = gsap.context(() => {
+        ScrollTrigger.create({
+          trigger: section,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.3,
+          onUpdate: (self) => {
+            const START  = 0.05
+            const mapped = START + self.progress * (1 - START)
+            targetRef.current = self.progress
+
+            if (video.readyState >= 2 && isFinite(video.duration)) {
+              video.currentTime = mapped * video.duration
+            }
+
+            if (textRef.current) {
+              const t    = Math.min(self.progress / 0.25, 1)
+              const ease = t * t * (3 - 2 * t)
+              textRef.current.style.opacity   = 1 - ease
+              textRef.current.style.transform = `translateY(${ease * -120}vh)`
+            }
+
+            setProgress(mapped)
+          }
+        })
+        setTimeout(() => ScrollTrigger.refresh(), 300)
+      })
+    }
+
+    if (video.readyState >= 1 && isFinite(video.duration)) init()
+    else video.addEventListener('loadedmetadata', init, { once: true })
+
+    return () => {
+      ctx?.revert()
+      video.removeEventListener('loadedmetadata', init)
+    }
+  }, [])
+
+  // Scroll controlado por velocidad — wheel + touch
   useEffect(() => {
     const section = sectionRef.current
     if (!section) return
 
-    let touchStartY = 0
     let velocity = 0
     let rafId
 
@@ -52,9 +109,9 @@ export default function Hero() {
 
     const onWheel = (e) => {
       if (!isInHero()) return
-      const progress = targetRef.current
-      if (e.deltaY > 0 && progress >= 0.99) return
-      if (e.deltaY < 0 && progress <= 0.01) return
+      const p = targetRef.current
+      if (e.deltaY > 0 && p >= 0.99) return
+      if (e.deltaY < 0 && p <= 0.01) return
       e.preventDefault()
       cancelAnimationFrame(rafId)
       velocity += e.deltaY * 0.6
@@ -63,133 +120,59 @@ export default function Hero() {
     }
 
     const onTouchStart = (e) => {
-      touchStartY = e.touches[0].clientY
+      touchStartY.current = e.touches[0].clientY
       cancelAnimationFrame(rafId)
       velocity = 0
     }
 
     const onTouchMove = (e) => {
       if (!isInHero()) return
-      const progress = targetRef.current
-      const delta = touchStartY - e.touches[0].clientY
-      if (delta > 0 && progress >= 0.99) return
-      if (delta < 0 && progress <= 0.01) return
+      const p     = targetRef.current
+      const delta = touchStartY.current - e.touches[0].clientY
+      if (delta > 0 && p >= 0.99) return
+      if (delta < 0 && p <= 0.01) return
       e.preventDefault()
-      velocity = delta * 0.4
-      velocity = Math.max(Math.min(velocity, 60), -60)
+      velocity = Math.max(Math.min(delta * 0.4, 60), -60)
       window.scrollBy({ top: velocity, behavior: 'instant' })
-      touchStartY = e.touches[0].clientY
+      touchStartY.current = e.touches[0].clientY
     }
 
     const onTouchEnd = () => { rafId = requestAnimationFrame(applyVelocity) }
 
-    window.addEventListener('wheel', onWheel, { passive: false })
-    window.addEventListener('touchstart', onTouchStart, { passive: true })
-    window.addEventListener('touchmove', onTouchMove, { passive: false })
-    window.addEventListener('touchend', onTouchEnd, { passive: true })
+    window.addEventListener('wheel',      onWheel,      { passive: false })
+    window.addEventListener('touchstart', onTouchStart, { passive: true  })
+    window.addEventListener('touchmove',  onTouchMove,  { passive: false })
+    window.addEventListener('touchend',   onTouchEnd,   { passive: true  })
 
     return () => {
       cancelAnimationFrame(rafId)
-      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('wheel',      onWheel)
       window.removeEventListener('touchstart', onTouchStart)
-      window.removeEventListener('touchmove', onTouchMove)
-      window.removeEventListener('touchend', onTouchEnd)
+      window.removeEventListener('touchmove',  onTouchMove)
+      window.removeEventListener('touchend',   onTouchEnd)
     }
   }, [])
 
+  // Fix altura real en iOS Safari
   useEffect(() => {
     const setVH = () => {
-      const vh = window.innerHeight * 0.01
-      document.documentElement.style.setProperty('--vh', `${vh}px`)
+      document.documentElement.style.setProperty('--vh', `${window.innerHeight * 0.01}px`)
     }
-    const onOrientationChange = () => setTimeout(setVH, 200)
-
     setVH()
-    window.addEventListener('resize', setVH, { passive: true })
-    window.addEventListener('scroll', setVH, { passive: true })
-    window.addEventListener('orientationchange', onOrientationChange, { passive: true })
-
-    return () => {
-      window.removeEventListener('resize', setVH)
-      window.removeEventListener('scroll', setVH)
-      window.removeEventListener('orientationchange', onOrientationChange)
-    }
-  }, [])
-
-  useEffect(() => {
-    const video = videoRef.current
-    if (!video) return
-
-    const START = 0.05
-    let ctx = null
-
-    const initGSAP = () => {
-      if (!video.duration || !isFinite(video.duration) || video.duration === 0) return
-      if (ctx) return // evita doble inicialización
-
-      video.currentTime = video.duration * START
-
-      ctx = gsap.context(() => {
-        ScrollTrigger.create({
-          trigger: sectionRef.current,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.3,
-          onUpdate: (self) => {
-            const mapped = START + self.progress * (1 - START)
-
-            if (video.readyState >= 2 && isFinite(video.duration)) {
-              video.currentTime = mapped * video.duration
-            }
-
-            if (textRef.current) {
-              const t = Math.min(self.progress / 0.25, 1)
-              const ease = t * t * (3 - 2 * t)
-              textRef.current.style.opacity = 1 - ease
-              textRef.current.style.transform = `translateY(${ease * -120}vh)`
-            }
-
-            if (scrollHintRef.current) {
-              scrollHintRef.current.style.opacity = Math.max(0, 1 - self.progress / 0.08)
-            }
-
-            progressRef.current = mapped
-            targetRef.current = self.progress
-          }
-        })
-      })
-
-      // Refresca ScrollTrigger tras el primer paint completo
-      setTimeout(() => ScrollTrigger.refresh(), 300)
-    }
-
-    if (video.readyState >= 1 && isFinite(video.duration)) {
-      initGSAP()
-    } else {
-      video.addEventListener('loadedmetadata', initGSAP, { once: true })
-      video.addEventListener('canplay', initGSAP, { once: true })
-    }
-
-    return () => {
-      if (ctx) ctx.revert()
-      video.removeEventListener('loadedmetadata', initGSAP)
-      video.removeEventListener('canplay', initGSAP)
-    }
+    window.addEventListener('resize',            setVH, { passive: true })
+    window.addEventListener('orientationchange', () => setTimeout(setVH, 150), { passive: true })
+    return () => window.removeEventListener('resize', setVH)
   }, [])
 
   return (
     <section ref={sectionRef} className={styles.section}>
-      <div
-        className={styles.sticky}
-        style={{ touchAction: 'pan-y' }}
-      >
+      <div className={styles.sticky}>
+
         <video
           ref={videoRef}
           src="/hero.mp4"
           muted
           playsInline
-          webkit-playsinline="true"
-          aria-hidden="true"
           preload="metadata"
           className={styles.video}
           onLoadedMetadata={() => {
@@ -199,23 +182,34 @@ export default function Hero() {
           }}
         />
 
-        <div
-          ref={textRef}
-          style={{
-            position: 'absolute',
-            bottom: 'clamp(32px, 7vh, 90px)',
-            left: 'clamp(24px, 5vw, 90px)',
-            zIndex: 10,
-            willChange: 'opacity, transform',
-            pointerEvents: 'none',
-          }}
-        >
+        {/* Vignette */}
+        <div className={styles.vignette} />
+        <div className={styles.vignetteBottom} />
+
+        {/* Texto */}
+        <div ref={textRef} className={styles.heroText}>
           <h1 className={styles.name}>
-            <span className={styles.nameLine} style={{ transitionDelay: '0.1s' }}>Víctor</span>
-            <span className={styles.nameLine} style={{ transitionDelay: '0.25s' }}>Flórez</span>
+            <span className={`${styles.nameLine} ${mounted ? styles.nameLineVisible : ''}`}
+              style={{ animationDelay: '0.1s' }}>Víctor</span>
+            <span className={`${styles.nameLine} ${mounted ? styles.nameLineVisible : ''}`}
+              style={{ animationDelay: '0.25s' }}>Flórez</span>
           </h1>
-          <p className={styles.eyebrow}>Diseñador Web · Creativo</p>
+          <p className={`${styles.eyebrow} ${mounted ? styles.eyebrowVisible : ''}`}>
+            Diseñador Web · Creativo
+          </p>
         </div>
+
+        {/* Scroll hint */}
+        <div className={`${styles.scrollHint} ${progress > 0.04 ? styles.scrollHintHidden : ''}`}>
+          <div className={styles.scrollLine} />
+          <span className={styles.scrollLabel}>SCROLL</span>
+        </div>
+
+        {/* Barra de progreso */}
+        <div className={styles.progressBar}>
+          <div className={styles.progressFill} style={{ width: `${progress * 100}%` }} />
+        </div>
+
       </div>
     </section>
   )
