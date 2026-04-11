@@ -155,14 +155,17 @@ export default function Hero() {
         }
 
         if (h1El) {
-          // Interpolación de left: izquierda (5vw) → centro (50%)
-          // Usamos transform translateX para centrar
-          const xShift = titleCenterX * 50   // 0 → 50: va al centro pero con transform
-          h1El.style.bottom    = `${titleBottom}vh`
-          h1El.style.left      = `clamp(24px, 5vw, 90px)`
-          h1El.style.transform = `translateX(${(titleCenterX * 10)}vw) scale(${titleScale})`
+          // Centra el bloque horizontalmente en Pos2 usando píxeles reales
+          const startLeftPx  = Math.max(24, window.innerWidth * 0.05)
+          const scaledWidth  = h1El.offsetWidth * titleScale
+          const centerLeftPx = Math.max(startLeftPx, (window.innerWidth - scaledWidth) / 2)
+          const leftPx       = startLeftPx + (centerLeftPx - startLeftPx) * titleCenterX
+
+          h1El.style.bottom         = `${titleBottom}vh`
+          h1El.style.left           = `${leftPx}px`
+          h1El.style.transform      = `scale(${titleScale})`
           h1El.style.transformOrigin = 'left center'
-          h1El.style.opacity   = titleOpacity
+          h1El.style.opacity        = titleOpacity
         }
 
         // ── SUBTÍTULO ─────────────────────────────────────────────
