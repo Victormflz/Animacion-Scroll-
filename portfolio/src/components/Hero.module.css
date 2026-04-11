@@ -218,3 +218,22 @@
   0%, 100% { transform: translateX(-50%) translateY(0px);  opacity: 0.4; }
   50%       { transform: translateX(-50%) translateY(4px);  opacity: 0.7; }
 }
+
+/* Zoom container — envuelve el canvas para el efecto de zoom final */
+.zoomContainer {
+  position: absolute;
+  inset: 0;
+  will-change: transform, filter;
+  transform-origin: 50% 80%;
+}
+
+/* Capa blanca que aparece al final de la transición */
+.whiteLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}

@@ -16,6 +16,8 @@ export default function Hero() {
   const textRef      = useRef(null)
   const touchStartY  = useRef(0)
   const progressRef  = useRef(null)
+  const zoomRef      = useRef(null)
+  const whiteRef     = useRef(null)
 
   const [mounted,  setMounted]  = useState(false)
   const [loaded,   setLoaded]   = useState(false)
@@ -153,6 +155,25 @@ export default function Hero() {
         progressRef.current.style.width = `${progress * 100}%`
       }
 
+      // Zoom cinematográfico hacia la camisa al final
+      if (zoomRef.current) {
+        const t    = Math.max(0, Math.min((progress - 0.85) / 0.15, 1))
+        const ease = t * t * (3 - 2 * t)
+        const scale = 1 + ease * 6
+        const blur  = ease * 20
+        zoomRef.current.style.transform       = `scale(${scale})`
+        zoomRef.current.style.filter          = `blur(${blur}px)`
+        zoomRef.current.style.transformOrigin = '50% 80%'
+      }
+
+      // Capa blanca final
+      if (whiteRef.current) {
+        const t    = Math.max(0, Math.min((progress - 0.85) / 0.15, 1))
+        const ease = t * t * (3 - 2 * t)
+        const whiteOpacity = Math.max(0, (ease - 0.5) / 0.5)
+        whiteRef.current.style.opacity = whiteOpacity
+      }
+
       rafId.current = requestAnimationFrame(tick)
     }
 
@@ -275,10 +296,16 @@ export default function Hero() {
           </div>
         )}
 
-        <canvas
-          ref={canvasRef}
-          className={`${styles.canvas} ${loaded ? styles.canvasVisible : ''}`}
-        />
+        {/* Contenedor del zoom — canvas dentro para que el zoom lo afecte */}
+        <div
+          className={styles.zoomContainer}
+          ref={zoomRef}
+        >
+          <canvas
+            ref={canvasRef}
+            className={`${styles.canvas} ${loaded ? styles.canvasVisible : ''}`}
+          />
+        </div>
 
         <div className={styles.vignette} />
         <div className={styles.vignetteBottom} />
@@ -286,10 +313,9 @@ export default function Hero() {
         {slides.map((slide, i) => (
           <div
             key={i}
-            ref={i === 0 ? textRef : null}
             className={styles.heroText}
             data-slide={i}
-            style={{ willChange: 'opacity, transform' }}
+            style={{ willChange: 'opacity, transform, filter' }}
           >
             <h1 className={styles.name}>
               {slide.lines.map((line, j) => (
@@ -311,34 +337,20 @@ export default function Hero() {
           </div>
         ))}
 
-        <div className={styles.scrollHint}>
-          <div className={styles.scrollLine} />
-          <span className={styles.scrollLabel}>SCROLL</span>
+        {/* Scroll indicator */}
+        <div className={`${styles.scrollIndicator} ${progress > 0.05 ? styles.scrollIndicatorHidden : ''}`}>
+          <svg width="24" height="14" viewBox="0 0 24 14" fill="none">
+            <path d="M2 2L12 12L22 2" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
         </div>
 
+        {/* Barra de progreso */}
         <div className={styles.progressBar}>
           <div ref={progressRef} className={styles.progressFill} />
         </div>
 
-        <div
-          className={`${styles.scrollIndicator} ${progress > 0.05 ? styles.scrollIndicatorHidden : ''}`}
-        >
-          <svg
-            width="24"
-            height="14"
-            viewBox="0 0 24 14"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M2 2L12 12L22 2"
-              stroke="rgba(255,255,255,0.25)"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
+        {/* Capa blanca final */}
+        <div ref={whiteRef} className={styles.whiteLayer} />
 
       </div>
     </section>
