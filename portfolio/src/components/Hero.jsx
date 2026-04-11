@@ -313,10 +313,21 @@ export default function Hero() {
         <div
           className={`${styles.scrollIndicator} ${progress > 0.05 ? styles.scrollIndicatorHidden : ''}`}
         >
-          <div className={styles.scrollIndicatorInner}>
-            <div className={styles.scrollChevron} />
-            <div className={styles.scrollChevron} />
-          </div>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M9 3L9 15M9 3L4 8M9 3L14 8"
+              stroke="rgba(255,255,255,0.7)"
+              strokeWidth="1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </div>
 
       </div>
