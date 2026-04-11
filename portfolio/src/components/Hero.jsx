@@ -14,19 +14,17 @@ export default function Hero() {
 
   useEffect(() => {
     const setVH = () => {
-      const vh = window.innerHeight * 0.01
-      document.documentElement.style.setProperty('--vh', `${vh}px`)
-      // Fuerza también el alto del sticky directamente en el DOM
-      const sticky = document.querySelector('[data-hero-sticky]')
-      if (sticky) sticky.style.height = `${window.innerHeight}px`
+      document.documentElement.style.setProperty(
+        '--vh',
+        `${window.innerHeight * 0.01}px`
+      )
     }
     setVH()
     window.addEventListener('resize', setVH, { passive: true })
-    window.addEventListener('orientationchange', () => setTimeout(setVH, 100), { passive: true })
-    return () => {
-      window.removeEventListener('resize', setVH)
-      window.removeEventListener('orientationchange', setVH)
-    }
+    window.addEventListener('orientationchange', () => {
+      setTimeout(setVH, 150)
+    }, { passive: true })
+    return () => window.removeEventListener('resize', setVH)
   }, [])
 
   useEffect(() => {
@@ -89,56 +87,23 @@ export default function Hero() {
 
   return (
     <section ref={sectionRef} style={{ height: '500vh', position: 'relative' }}>
-      <div data-hero-sticky style={{
-        position: 'sticky',
-        top: 0,
-        height: '100vh',
-        width: '100%',
-        overflow: 'hidden',
-        background: '#07080f',
-        touchAction: 'pan-y',
-        transform: 'translateZ(0)',
-      }}>
+      <div
+        className={styles.sticky}
+        style={{ touchAction: 'pan-y' }}
+      >
         <video
           ref={videoRef}
           src="/hero.mp4"
-          className="hero-video"
           muted
           playsInline
           preload="metadata"
-          fetchPriority="high"
+          className={styles.video}
           onLoadedMetadata={() => {
             if (videoRef.current) {
               videoRef.current.currentTime = videoRef.current.duration * 0.05
             }
           }}
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            objectPosition: 'center center',
-            transform: 'translateZ(0)',
-            willChange: 'contents',
-            WebkitBackfaceVisibility: 'hidden',
-            backfaceVisibility: 'hidden',
-          }}
         />
-
-        <style>{`
-          @media (min-width: 769px) {
-            .hero-video {
-              object-position: 30% center !important;
-            }
-          }
-          @media (max-width: 768px) {
-            .hero-video {
-              object-position: 60% center !important;
-            }
-          }
-        `}</style>
 
         <div
           ref={textRef}

@@ -34,23 +34,18 @@
 }
 
 html {
-  height: 100%;
-  height: -webkit-fill-available;
   background: #07080f;
   overflow-x: hidden;
-  scroll-behavior: smooth;
 }
 
 body {
-  height: 100%;
   background: #07080f;
   color: var(--white);
   font-family: var(--font-body);
   font-weight: 400;
   overflow-x: hidden;
   cursor: none;
-  overscroll-behavior-y: none;
-  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
 }
 
 :root {
