@@ -1,17 +1,15 @@
-/* Sección alta — da espacio de scroll sin JS; el frame se queda pegado con CSS sticky */
+/* Sección — altura fijada por JS (window.innerHeight + FRAME_COUNT * 8px) */
 .section {
   position: relative;
   width: 100%;
-  /* 100vh viewport + 2000px de scroll virtual = experiencia media */
-  height: calc(100vh + 2000px);
-  height: calc(100dvh + 2000px);
+  min-height: 100vh;
   margin: 0;
   padding: 0;
   background: #07080f;
 }
 
 /* CSS sticky nativo — iOS lo maneja a nivel OS, sin JS, sin glitches */
-.frame {
+.sticky {
   position: sticky;
   top: 0;
   width: 100%;
@@ -22,22 +20,45 @@
   background: #07080f;
 }
 
-/* Vídeo pantalla completa sin barras ni zoom */
-.video {
+/* Canvas — reemplaza el vídeo */
+.canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center center;
-  display: block;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.6s ease;
 }
+.canvasVisible { opacity: 1; }
 
-@media (max-width: 768px) {
-  .video { object-position: 60% center; }
+/* Loader */
+.loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  z-index: 20;
+  background: #07080f;
+}
+.loaderBar {
+  width: 200px;
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+}
+.loaderFill {
+  height: 100%;
+  background: linear-gradient(90deg, #4f8ef7, #a855f7, #00e5ff);
+  transition: width 0.1s linear;
+}
+.loaderText {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: rgba(255,255,255,0.4);
 }
 
 /* Viñetas */
@@ -48,7 +69,6 @@
   pointer-events: none;
   z-index: 2;
 }
-
 .vignetteBottom {
   position: absolute;
   bottom: 0; left: 0; right: 0;
@@ -58,7 +78,7 @@
   z-index: 2;
 }
 
-/* ── Fase 1: Nombre (bottom-left) ── */
+/* Nombre */
 .heroText {
   position: absolute;
   bottom: clamp(32px, 7vh, 90px);
@@ -67,9 +87,7 @@
   pointer-events: none;
   will-change: opacity, transform;
 }
-
 .name { margin: 0; padding: 0; line-height: 0.88; }
-
 .nameLine {
   display: block;
   font-size: clamp(48px, 8vw, 140px);
@@ -81,11 +99,7 @@
   transition: opacity 1s cubic-bezier(0.16,1,0.3,1),
               transform 1s cubic-bezier(0.16,1,0.3,1);
 }
-.nameLineVisible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
+.nameLineVisible { opacity: 1; transform: translateY(0); }
 .eyebrow {
   font-size: clamp(9px, 1vw, 12px);
   font-weight: 500;
@@ -97,66 +111,9 @@
   transform: translateY(12px);
   transition: opacity 0.8s ease 0.5s, transform 0.8s ease 0.5s;
 }
-.eyebrowVisible {
-  opacity: 1;
-  transform: translateY(0);
-}
+.eyebrowVisible { opacity: 1; transform: translateY(0); }
 
-/* ── Fases 2–4: centradas, controladas por JS ── */
-.phaseWrapper {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 6;
-  pointer-events: none;
-}
-
-.phaseText {
-  text-align: center;
-  opacity: 0;
-  transform: translateY(40px);
-  will-change: opacity, transform;
-  padding: 0 clamp(20px, 6vw, 80px);
-  max-width: 860px;
-  width: 100%;
-}
-
-.phaseLabel {
-  display: block;
-  font-size: clamp(9px, 0.9vw, 11px);
-  font-weight: 600;
-  letter-spacing: 0.35em;
-  text-transform: uppercase;
-  color: rgba(79, 142, 247, 0.8);
-  margin-bottom: clamp(14px, 2vh, 22px);
-}
-
-.phaseBig {
-  margin: 0;
-  font-size: clamp(32px, 5.5vw, 88px);
-  font-weight: 800;
-  line-height: 1.0;
-  letter-spacing: -0.03em;
-  color: #ffffff;
-}
-
-.phaseSub {
-  margin: clamp(16px, 2.5vh, 28px) 0 0 0;
-  font-size: clamp(13px, 1.4vw, 19px);
-  font-weight: 400;
-  line-height: 1.65;
-  color: rgba(255,255,255,0.5);
-  letter-spacing: 0.02em;
-}
-
-@media (max-width: 480px) {
-  .phaseBig { line-height: 1.05; }
-  .phaseSub { font-size: 14px; }
-}
-
-/* ── Scroll hint ── */
+/* Scroll hint */
 .scrollHint {
   position: absolute;
   right: clamp(24px, 5vw, 56px);
@@ -169,25 +126,18 @@
   animation: hintFadeOut 0.6s ease 4s forwards;
   pointer-events: none;
 }
-
-@keyframes hintFadeOut {
-  to { opacity: 0; }
-}
-
+@keyframes hintFadeOut { to { opacity: 0; } }
 .scrollLine {
-  width: 1px;
-  height: 52px;
+  width: 1px; height: 52px;
   background: linear-gradient(to bottom, rgba(255,255,255,0.6) 0%, transparent 100%);
   animation: scrollDrop 1.8s ease-in-out infinite;
 }
-
 @keyframes scrollDrop {
   0%   { transform: scaleY(0); transform-origin: top; opacity: 1; }
   50%  { transform: scaleY(1); transform-origin: top; }
   51%  { transform-origin: bottom; }
   100% { transform: scaleY(0); transform-origin: bottom; opacity: 0.2; }
 }
-
 .scrollLabel {
   font-size: 8px;
   font-weight: 600;
@@ -195,7 +145,19 @@
   color: rgba(255,255,255,0.4);
   writing-mode: vertical-rl;
 }
+@media (max-width: 768px) { .scrollHint { display: none; } }
 
-@media (max-width: 768px) {
-  .scrollHint { display: none; }
+/* Barra de progreso */
+.progressBar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: rgba(255,255,255,0.06);
+  z-index: 10;
+}
+.progressFill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #4f8ef7, #a855f7, #00e5ff);
+  box-shadow: 0 0 8px #a855f7;
 }
