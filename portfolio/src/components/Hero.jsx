@@ -12,7 +12,6 @@ export default function Hero() {
   const scrollHintRef = useRef(null)
   const progressRef   = useRef(0)
   const targetRef     = useRef(0)
-  const touchStartY   = useRef(0)
 
   useEffect(() => {
     const video = videoRef.current
@@ -35,62 +34,66 @@ export default function Hero() {
     const section = sectionRef.current
     if (!section) return
 
-    let accumulatedDelta = 0
-    const THRESHOLD = 50
+    let touchStartY = 0
+    let velocity = 0
+    let rafId
 
     const isInHero = () => {
       const rect = section.getBoundingClientRect()
       return rect.top <= 0 && rect.bottom >= window.innerHeight
     }
 
+    const applyVelocity = () => {
+      if (Math.abs(velocity) < 0.5) { velocity = 0; return }
+      window.scrollBy({ top: velocity, behavior: 'instant' })
+      velocity *= 0.85
+      rafId = requestAnimationFrame(applyVelocity)
+    }
+
     const onWheel = (e) => {
       if (!isInHero()) return
-
       const progress = targetRef.current
-      const scrollingDown = e.deltaY > 0
-      const scrollingUp = e.deltaY < 0
-
-      if (scrollingDown && progress >= 0.99) return
-      if (scrollingUp && progress <= 0.01) return
-
+      if (e.deltaY > 0 && progress >= 0.99) return
+      if (e.deltaY < 0 && progress <= 0.01) return
       e.preventDefault()
-      accumulatedDelta += e.deltaY
-
-      if (Math.abs(accumulatedDelta) >= THRESHOLD) {
-        const direction = accumulatedDelta > 0 ? 1 : -1
-        window.scrollBy({ top: direction * 80, behavior: 'instant' })
-        accumulatedDelta = 0
-      }
+      cancelAnimationFrame(rafId)
+      velocity += e.deltaY * 0.6
+      velocity = Math.max(Math.min(velocity, 80), -80)
+      rafId = requestAnimationFrame(applyVelocity)
     }
 
     const onTouchStart = (e) => {
-      if (!isInHero()) return
-      touchStartY.current = e.touches[0].clientY
+      touchStartY = e.touches[0].clientY
+      cancelAnimationFrame(rafId)
+      velocity = 0
     }
 
     const onTouchMove = (e) => {
       if (!isInHero()) return
       const progress = targetRef.current
-      const delta = touchStartY.current - e.touches[0].clientY
-      const scrollingDown = delta > 0
-      const scrollingUp = delta < 0
-
-      if (scrollingDown && progress >= 0.99) return
-      if (scrollingUp && progress <= 0.01) return
-
+      const delta = touchStartY - e.touches[0].clientY
+      if (delta > 0 && progress >= 0.99) return
+      if (delta < 0 && progress <= 0.01) return
       e.preventDefault()
-      window.scrollBy({ top: delta * 0.3, behavior: 'instant' })
-      touchStartY.current = e.touches[0].clientY
+      velocity = delta * 0.4
+      velocity = Math.max(Math.min(velocity, 60), -60)
+      window.scrollBy({ top: velocity, behavior: 'instant' })
+      touchStartY = e.touches[0].clientY
     }
+
+    const onTouchEnd = () => { rafId = requestAnimationFrame(applyVelocity) }
 
     window.addEventListener('wheel', onWheel, { passive: false })
     window.addEventListener('touchstart', onTouchStart, { passive: true })
     window.addEventListener('touchmove', onTouchMove, { passive: false })
+    window.addEventListener('touchend', onTouchEnd, { passive: true })
 
     return () => {
+      cancelAnimationFrame(rafId)
       window.removeEventListener('wheel', onWheel)
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchmove', onTouchMove)
+      window.removeEventListener('touchend', onTouchEnd)
     }
   }, [])
 

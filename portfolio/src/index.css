@@ -6,6 +6,11 @@
   padding: 0;
 }
 
+section {
+  margin: 0;
+  padding: 0;
+}
+
 :root {
   --bg:         #07080f;
   --bg-2:       #0d0e1a;

@@ -3,6 +3,8 @@
   min-height: 100vh;
   position: relative;
   background: #07080f;
+  margin: 0;
+  padding: 0;
 }
 
 .sticky {
