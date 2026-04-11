@@ -90,10 +90,10 @@
 .name { margin: 0; padding: 0; line-height: 0.88; }
 .nameLine {
   font-family: var(--font-display);
-  font-size: clamp(120px, 20vw, 280px);
+  font-size: clamp(140px, 22vw, 320px);
   font-weight: 400;
   letter-spacing: 0.08em;
-  line-height: 0.82;
+  line-height: 1.05;
   color: #ffffff;
   text-transform: uppercase;
   display: block;
@@ -109,16 +109,13 @@
 
 .eyebrow {
   font-family: var(--font-body);
-  font-size: clamp(10px, 1.1vw, 13px);
+  font-size: clamp(13px, 1.4vw, 16px);
   font-weight: 400;
   letter-spacing: 0.35em;
   text-transform: uppercase;
   color: rgba(255,255,255,0.45);
-  margin: clamp(10px, 1.5vh, 18px) 0 0 0;
-  max-width: 280px;
+  margin: clamp(16px, 2.5vh, 28px) 0 0 0;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   opacity: 0;
   transform: translateY(10px);
   transition: opacity 0.8s ease 0.5s,
@@ -132,13 +129,13 @@
 /* Tablet */
 @media (max-width: 768px) {
   .nameLine {
-    font-size: clamp(96px, 22vw, 140px);
-    letter-spacing: 0.05em;
+    font-size: clamp(100px, 24vw, 150px);
+    line-height: 1.08;
   }
   .eyebrow {
-    font-size: 9px;
+    font-size: 11px;
     letter-spacing: 0.25em;
-    max-width: 200px;
+    margin-top: 14px;
   }
 }
 
