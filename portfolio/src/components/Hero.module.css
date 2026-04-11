@@ -90,7 +90,7 @@
 .name { margin: 0; padding: 0; line-height: 0.88; }
 .nameLine {
   font-family: var(--font-display);
-  font-size: clamp(140px, 22vw, 320px);
+  font-size: clamp(150px, 24vw, 340px);
   font-weight: 400;
   letter-spacing: 0.08em;
   line-height: 1.05;
@@ -129,7 +129,7 @@
 /* Tablet */
 @media (max-width: 768px) {
   .nameLine {
-    font-size: clamp(100px, 24vw, 150px);
+    font-size: clamp(110px, 26vw, 160px);
     line-height: 1.08;
   }
   .eyebrow {

@@ -1,8 +1,11 @@
 .section {
   margin: 0;
   padding: clamp(60px, 10vh, 120px) clamp(24px, 6vw, 100px);
-  background: var(--bg-2);
+  background: #ffffff;
+  color: var(--text);
   overflow: hidden;
+  position: relative;
+  z-index: 10;
 }
 
 .inner {
@@ -34,7 +37,7 @@
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.28em;
-  color: var(--cyan);
+  color: var(--blue);
   text-transform: uppercase;
   margin-bottom: clamp(20px, 3vh, 32px);
 }
@@ -42,8 +45,8 @@
   display: inline-block;
   width: 28px;
   height: 1px;
-  background: var(--cyan);
-  box-shadow: 0 0 6px var(--cyan);
+  background: var(--blue);
+  box-shadow: none;
   flex-shrink: 0;
 }
 
@@ -53,7 +56,7 @@
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  color: var(--white);
+  color: var(--black);
   margin-bottom: clamp(20px, 3vh, 32px);
 }
 .em {
@@ -67,7 +70,7 @@
 .desc {
   font-size: clamp(14px, 1.5vw, 17px);
   line-height: 1.8;
-  color: var(--white-dim);
+  color: var(--text-dim);
   margin-bottom: clamp(32px, 4vh, 48px);
   max-width: 480px;
 }
@@ -87,18 +90,18 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.2em;
-  color: var(--white-dim);
+  color: var(--text-dim);
   text-transform: uppercase;
 }
 .statBadge {
   display: inline-block;
   padding: 6px 14px;
-  background: var(--white-faint);
-  border: 1px solid var(--border);
+  background: rgba(0,0,0,0.05);
+  border: 0.5px solid rgba(0,0,0,0.08);
   border-radius: 100px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--white);
+  color: var(--black);
   min-height: 32px;
   line-height: 1.4;
 }
@@ -144,7 +147,7 @@
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.4em;
-  color: var(--white-faint);
+  color: rgba(0,0,0,0.15);
   text-transform: uppercase;
 }
 
@@ -169,7 +172,9 @@ h1, h2, h3 {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.02em;
+  color: var(--black);
 }
 p, span, a, li, input, textarea, button {
   font-family: var(--font-body);
+  color: var(--text-dim);
 }

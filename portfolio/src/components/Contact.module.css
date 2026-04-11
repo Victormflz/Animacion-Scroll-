@@ -1,5 +1,6 @@
 .section {
-  background: var(--bg);
+  background: #f5f5f3;
+  color: var(--text);
   padding: clamp(80px, 10vw, 140px) clamp(24px, 5vw, 80px) clamp(60px, 8vw, 100px);
   overflow: hidden;
   contain: layout style;
@@ -32,7 +33,7 @@
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.28em;
-  color: var(--cyan);
+  color: var(--blue);
   text-transform: uppercase;
   margin-bottom: clamp(16px, 2vh, 24px);
 }
@@ -40,8 +41,8 @@
   display: inline-block;
   width: 28px;
   height: 1px;
-  background: var(--cyan);
-  box-shadow: 0 0 6px var(--cyan);
+  background: var(--blue);
+  box-shadow: none;
   flex-shrink: 0;
 }
 
@@ -50,14 +51,14 @@
   font-size: clamp(40px, 6vw, 80px);
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: var(--white);
+  color: var(--black);
   line-height: 1;
   margin-bottom: clamp(12px, 2vh, 20px);
 }
 
 .subtitle {
   font-size: clamp(14px, 1.5vw, 17px);
-  color: var(--white-dim);
+  color: var(--text-dim);
   line-height: 1.7;
   margin-bottom: clamp(32px, 5vh, 52px);
   max-width: 440px;
@@ -84,15 +85,15 @@
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.25em;
-  color: var(--white-dim);
+  color: var(--text-dim);
   text-transform: uppercase;
 }
 
 .input,
 .textarea {
-  background: var(--bg-3);
-  border: 1px solid var(--border);
-  color: var(--white);
+  background: #ffffff;
+  border: 0.5px solid rgba(0,0,0,0.12);
+  color: var(--black);
   font-family: var(--font-display);
   font-size: max(16px, 14px);
   padding: clamp(10px, 1.5vh, 14px) clamp(12px, 2vw, 16px);
@@ -104,12 +105,12 @@
 }
 .input::placeholder,
 .textarea::placeholder {
-  color: rgba(255, 255, 255, 0.2);
+  color: rgba(0,0,0,0.3);
 }
 .input:focus,
 .textarea:focus {
   border-color: var(--purple);
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+  box-shadow: 0 0 0 3px rgba(102,0,255,0.08);
 }
 
 .btn {
@@ -117,7 +118,7 @@
   padding: 16px;
   background: transparent;
   border: 1px solid var(--purple);
-  color: var(--white);
+  color: var(--black);
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 600;
@@ -126,12 +127,13 @@
   cursor: pointer;
   min-height: 52px;
   border-radius: 4px;
-  transition: background 0.3s, border-color 0.3s;
+  transition: background 0.3s, border-color 0.3s, color 0.3s;
 }
 .btn:hover,
 .btn:active {
   background: var(--purple);
   border-color: var(--purple);
+  color: #ffffff;
 }
 
 /* SUCCESS */
@@ -158,7 +160,7 @@
   font-family: var(--font-display);
   font-size: 16px;
   font-weight: 500;
-  color: var(--white-dim);
+  color: var(--text-dim);
   line-height: 1.8;
   text-align: center;
 }
@@ -173,19 +175,19 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(0,0,0,0.12);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--white-dim);
+  color: var(--black);
   text-decoration: none;
   transition: border-color 0.3s, color 0.3s;
   min-height: 48px;
 }
 .socialLink:hover,
 .socialLink:active {
-  border-color: var(--cyan);
-  color: var(--cyan);
+  border-color: var(--blue);
+  color: var(--blue);
 }
 
 /* FOOTER */
@@ -199,7 +201,7 @@
   font-family: var(--font-display);
   font-size: 11px;
   letter-spacing: 0.15em;
-  color: var(--white-faint);
+  color: rgba(0,0,0,0.3);
   text-transform: uppercase;
 }
 
@@ -213,7 +215,9 @@ h1, h2, h3 {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.02em;
+  color: var(--black);
 }
 p, span, a, li, input, textarea, button {
   font-family: var(--font-body);
+  color: var(--text-dim);
 }
