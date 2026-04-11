@@ -7,10 +7,12 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  height: calc(var(--vh, 1vh) * 100);
+  width: 100%;
   overflow: hidden;
-  background: var(--bg);
-  transform: translateZ(0); /* force GPU stacking context */
+  background: #07080f;
   touch-action: pan-y;
+  transform: translateZ(0);
 }
 
 /* BACKGROUND */

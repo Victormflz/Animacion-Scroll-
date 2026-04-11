@@ -1,6 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Rajdhani:wght@300;400;500;600&display=swap');
 
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
 :root {
   --bg:         #07080f;
@@ -29,10 +33,16 @@
   --app-height: 100%;
 }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  height: -webkit-fill-available;
+  background: #07080f;
+}
 
 body {
-  background: var(--bg);
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  background: #07080f;
   color: var(--white);
   font-family: var(--font-body);
   font-weight: 400;
