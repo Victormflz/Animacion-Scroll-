@@ -89,14 +89,14 @@
 }
 .name { margin: 0; padding: 0; line-height: 0.88; }
 .nameLine {
-  display: block;
   font-family: var(--font-display);
-  font-size: clamp(80px, 14vw, 200px);
+  font-size: clamp(120px, 20vw, 280px);
   font-weight: 400;
-  letter-spacing: 0.05em;
-  line-height: 0.85;
+  letter-spacing: 0.08em;
+  line-height: 0.82;
   color: #ffffff;
   text-transform: uppercase;
+  display: block;
   opacity: 0;
   transform: translateY(40px);
   transition: opacity 1s cubic-bezier(0.16,1,0.3,1),
@@ -106,14 +106,19 @@
   opacity: 1;
   transform: translateY(0);
 }
+
 .eyebrow {
   font-family: var(--font-body);
-  font-size: clamp(9px, 1vw, 11px);
+  font-size: clamp(10px, 1.1vw, 13px);
   font-weight: 400;
-  letter-spacing: 0.5em;
+  letter-spacing: 0.35em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.4);
-  margin: clamp(6px, 1vh, 12px) 0 0 0;
+  color: rgba(255,255,255,0.45);
+  margin: clamp(10px, 1.5vh, 18px) 0 0 0;
+  max-width: 280px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   opacity: 0;
   transform: translateY(10px);
   transition: opacity 0.8s ease 0.5s,
@@ -127,12 +132,13 @@
 /* Tablet */
 @media (max-width: 768px) {
   .nameLine {
-    font-size: clamp(72px, 18vw, 110px);
-    letter-spacing: 0.03em;
+    font-size: clamp(96px, 22vw, 140px);
+    letter-spacing: 0.05em;
   }
   .eyebrow {
-    font-size: 10px;
+    font-size: 9px;
     letter-spacing: 0.25em;
+    max-width: 200px;
   }
 }
 

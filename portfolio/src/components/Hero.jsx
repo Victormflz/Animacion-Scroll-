@@ -96,53 +96,57 @@ export default function Hero() {
 
         let opacity    = 0
         let translateY = 0
+        let blur       = 0
+        let scale      = 1
 
         if (i === 0) {
           if (progress < end - fadeZone) {
-            // Viaja desde 0 hasta -100vh mientras el scroll avanza
             const t    = progress / (end - fadeZone)
             const ease = t * t * (3 - 2 * t)
             opacity    = progress < 0.05 ? 1 : Math.max(0, 1 - ease * 0.3)
-            translateY = ease * -100  // viaja hacia arriba en vh
+            translateY = ease * -100
+            blur       = ease * 2
           } else if (progress < end) {
-            // Fade out final al llegar arriba
             const t    = (progress - (end - fadeZone)) / fadeZone
             const ease = t * t * (3 - 2 * t)
             opacity    = 1 - ease
             translateY = -100
+            blur       = ease * 12
+            scale      = 1 - ease * 0.05
           } else {
-            opacity    = 0
-            translateY = -100
+            opacity = 0; translateY = -100; blur = 12
           }
-          el.style.opacity   = opacity
-          el.style.transform = `translateY(${translateY}vh)`
         } else {
           if (progress < start) {
-            opacity    = 0
-            translateY = 40
+            opacity = 0; translateY = 40; blur = 8
           } else if (progress < start + fadeZone) {
             const t    = (progress - start) / fadeZone
             const ease = t * t * (3 - 2 * t)
             opacity    = ease
             translateY = (1 - ease) * 40
+            blur       = (1 - ease) * 8
+            scale      = 0.97 + ease * 0.03
           } else if (progress < end - fadeZone) {
-            // Viaja hacia arriba mientras avanza el scroll
             const t    = (progress - (start + fadeZone)) / (end - fadeZone - start - fadeZone)
             const ease = t * t * (3 - 2 * t)
             opacity    = Math.max(0, 1 - ease * 0.25)
             translateY = ease * -100
+            blur       = ease * 2
           } else if (progress < end) {
             const t    = (progress - (end - fadeZone)) / fadeZone
             const ease = t * t * (3 - 2 * t)
             opacity    = 1 - ease
             translateY = -100
+            blur       = ease * 12
+            scale      = 1 - ease * 0.05
           } else {
-            opacity    = 0
-            translateY = -100
+            opacity = 0; translateY = -100; blur = 12
           }
-          el.style.opacity   = opacity
-          el.style.transform = `translateY(${translateY}vh)`
         }
+
+        el.style.opacity   = opacity
+        el.style.transform = `translateY(${translateY}vh) scale(${scale})`
+        el.style.filter    = `blur(${blur}px)`
       })
 
       if (progressRef.current) {
