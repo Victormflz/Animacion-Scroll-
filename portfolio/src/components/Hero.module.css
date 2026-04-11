@@ -116,7 +116,7 @@
 .eyebrow {
   position: absolute;
   font-family: var(--font-body);
-  font-size: clamp(16px, 2vw, 22px);
+  font-size: clamp(12px, 1.2vw, 15px);
   font-weight: 400;
   letter-spacing: 0.35em;
   text-transform: uppercase;
@@ -140,7 +140,7 @@
     line-height: 1.08;
   }
   .eyebrow {
-    font-size: 14px;
+    font-size: 11px;
     letter-spacing: 0.25em;
     margin-top: 14px;
   }
