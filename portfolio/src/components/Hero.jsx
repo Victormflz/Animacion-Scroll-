@@ -10,28 +10,88 @@ export default function Hero() {
   const videoRef      = useRef(null)
   const textRef       = useRef(null)
   const scrollHintRef = useRef(null)
-  const progressRef = useRef(0)
+  const progressRef   = useRef(0)
+  const targetRef     = useRef(0)
+  const touchStartY   = useRef(0)
 
   useEffect(() => {
     const video = videoRef.current
     const section = sectionRef.current
     if (!video || !section) return
 
-    const adjustSectionHeight = () => {
-      if (!video.duration || !isFinite(video.duration)) return
-      // Cada segundo de vídeo = 80px de scroll — ajusta este valor a tu gusto
-      const PX_PER_SECOND = 80
-      const totalHeight = window.innerHeight + (video.duration * PX_PER_SECOND)
-      section.style.height = `${totalHeight}px`
+    const setHeight = () => {
+      if (!isFinite(video.duration) || video.duration === 0) return
+      const PX_PER_SECOND = 100
+      section.style.height = `${window.innerHeight + video.duration * PX_PER_SECOND}px`
     }
 
-    if (video.readyState >= 1 && isFinite(video.duration)) {
-      adjustSectionHeight()
-    } else {
-      video.addEventListener('loadedmetadata', adjustSectionHeight, { once: true })
+    if (video.readyState >= 1 && isFinite(video.duration)) setHeight()
+    else video.addEventListener('loadedmetadata', setHeight, { once: true })
+
+    return () => video.removeEventListener('loadedmetadata', setHeight)
+  }, [])
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    let accumulatedDelta = 0
+    const THRESHOLD = 50
+
+    const isInHero = () => {
+      const rect = section.getBoundingClientRect()
+      return rect.top <= 0 && rect.bottom >= window.innerHeight
     }
 
-    return () => video.removeEventListener('loadedmetadata', adjustSectionHeight)
+    const onWheel = (e) => {
+      if (!isInHero()) return
+
+      const progress = targetRef.current
+      const scrollingDown = e.deltaY > 0
+      const scrollingUp = e.deltaY < 0
+
+      if (scrollingDown && progress >= 0.99) return
+      if (scrollingUp && progress <= 0.01) return
+
+      e.preventDefault()
+      accumulatedDelta += e.deltaY
+
+      if (Math.abs(accumulatedDelta) >= THRESHOLD) {
+        const direction = accumulatedDelta > 0 ? 1 : -1
+        window.scrollBy({ top: direction * 80, behavior: 'instant' })
+        accumulatedDelta = 0
+      }
+    }
+
+    const onTouchStart = (e) => {
+      if (!isInHero()) return
+      touchStartY.current = e.touches[0].clientY
+    }
+
+    const onTouchMove = (e) => {
+      if (!isInHero()) return
+      const progress = targetRef.current
+      const delta = touchStartY.current - e.touches[0].clientY
+      const scrollingDown = delta > 0
+      const scrollingUp = delta < 0
+
+      if (scrollingDown && progress >= 0.99) return
+      if (scrollingUp && progress <= 0.01) return
+
+      e.preventDefault()
+      window.scrollBy({ top: delta * 0.3, behavior: 'instant' })
+      touchStartY.current = e.touches[0].clientY
+    }
+
+    window.addEventListener('wheel', onWheel, { passive: false })
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchmove', onTouchMove, { passive: false })
+
+    return () => {
+      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchmove', onTouchMove)
+    }
   }, [])
 
   useEffect(() => {
@@ -91,6 +151,7 @@ export default function Hero() {
             }
 
             progressRef.current = mapped
+            targetRef.current = self.progress
           }
         })
       })
