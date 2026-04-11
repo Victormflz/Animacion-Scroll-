@@ -1,20 +1,23 @@
-/* La sección solo ocupa el viewport — GSAP pin añade el espacio extra */
+/* Sección alta — da espacio de scroll sin JS; el frame se queda pegado con CSS sticky */
 .section {
   position: relative;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  height: calc(var(--vh, 1vh) * 100);
+  /* 100vh viewport + 2000px de scroll virtual = experiencia media */
+  height: calc(100vh + 2000px);
+  height: calc(100dvh + 2000px);
   margin: 0;
   padding: 0;
   background: #07080f;
 }
 
-/* Contenedor visual — GSAP pinna la <section> entera */
+/* CSS sticky nativo — iOS lo maneja a nivel OS, sin JS, sin glitches */
 .frame {
-  position: relative;
+  position: sticky;
+  top: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
+  height: calc(var(--vh, 1vh) * 100);
   overflow: hidden;
   background: #07080f;
 }

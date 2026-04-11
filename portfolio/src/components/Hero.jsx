@@ -67,10 +67,7 @@ export default function Hero() {
         ScrollTrigger.create({
           trigger: section,
           start: 'top top',
-          end: '+=2000',
-          pin: true,
-          pinSpacing: true,
-          anticipatePin: 1,
+          end: 'bottom bottom',
           scrub: 0.5,
           onUpdate: (self) => {
             const p = self.progress
