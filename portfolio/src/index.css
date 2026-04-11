@@ -36,6 +36,8 @@
 html {
   background: #07080f;
   overflow-x: hidden;
+  /* Clave para Safari iOS */
+  height: -webkit-fill-available;
 }
 
 body {
@@ -46,6 +48,17 @@ body {
   overflow-x: hidden;
   cursor: none;
   overscroll-behavior: none;
+  /* Elimina el rebote elástico de Safari que expone el fondo */
+  -webkit-overflow-scrolling: auto;
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+}
+
+/* Fuerza fondo negro en todo el documento para que nunca haya hueco */
+#root {
+  background: #07080f;
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
 }
 
 :root {

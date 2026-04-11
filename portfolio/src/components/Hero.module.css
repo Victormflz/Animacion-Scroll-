@@ -1,13 +1,16 @@
 .section {
   height: 500vh;
   position: relative;
+  background: #07080f;
 }
 
 .sticky {
   position: sticky;
   top: 0;
   width: 100%;
+  /* Stack de altura para cubrir todos los casos de Safari */
   height: 100vh;
+  height: 100dvh;
   height: calc(var(--vh, 1vh) * 100);
   overflow: hidden;
   background: #07080f;

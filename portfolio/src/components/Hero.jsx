@@ -14,17 +14,25 @@ export default function Hero() {
 
   useEffect(() => {
     const setVH = () => {
-      document.documentElement.style.setProperty(
-        '--vh',
-        `${window.innerHeight * 0.01}px`
-      )
+      const vh = window.innerHeight * 0.01
+      document.documentElement.style.setProperty('--vh', `${vh}px`)
     }
+
+    // Ejecuta inmediatamente
     setVH()
+
+    // Escucha cambios — incluyendo cuando Safari oculta/muestra su barra
     window.addEventListener('resize', setVH, { passive: true })
+    window.addEventListener('scroll', setVH, { passive: true })
     window.addEventListener('orientationchange', () => {
-      setTimeout(setVH, 150)
+      setTimeout(setVH, 200)
     }, { passive: true })
-    return () => window.removeEventListener('resize', setVH)
+
+    return () => {
+      window.removeEventListener('resize', setVH)
+      window.removeEventListener('scroll', setVH)
+      window.removeEventListener('orientationchange', setVH)
+    }
   }, [])
 
   useEffect(() => {
