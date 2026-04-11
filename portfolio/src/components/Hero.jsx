@@ -20,6 +20,7 @@ export default function Hero() {
   const [mounted,  setMounted]  = useState(false)
   const [loaded,   setLoaded]   = useState(false)
   const [loadPct,  setLoadPct]  = useState(0)
+  const [progress, setProgress] = useState(0)
 
   // Fix altura iOS Safari
   useEffect(() => {
@@ -83,6 +84,7 @@ export default function Hero() {
       }
 
       const progress = currentFrame.current / FRAME_COUNT
+      setProgress(progress)
 
       // Anima cada slide según su rango de scroll
       slides.forEach((slide, i) => {
@@ -95,29 +97,46 @@ export default function Hero() {
         let opacity    = 0
         let translateY = 0
 
-        if (progress < start) {
-          opacity    = 0
-          translateY = 40
-        } else if (progress < start + fadeZone) {
-          const t    = (progress - start) / fadeZone
-          const ease = t * t * (3 - 2 * t)
-          opacity    = ease
-          translateY = (1 - ease) * 40
-        } else if (progress < end - fadeZone) {
-          opacity    = 1
-          translateY = 0
-        } else if (progress < end) {
-          const t    = (progress - (end - fadeZone)) / fadeZone
-          const ease = t * t * (3 - 2 * t)
-          opacity    = 1 - ease
-          translateY = ease * -120
+        if (i === 0) {
+          // Primer slide — visible desde el frame 0, no espera al scroll
+          if (progress < end - fadeZone) {
+            opacity    = 1
+            translateY = 0
+          } else if (progress < end) {
+            const t    = (progress - (end - fadeZone)) / fadeZone
+            const ease = t * t * (3 - 2 * t)
+            opacity    = 1 - ease
+            translateY = ease * -120
+          } else {
+            opacity    = 0
+            translateY = -120
+          }
         } else {
-          opacity    = 0
-          translateY = -120
+          // Resto de slides — comportamiento normal
+          if (progress < start) {
+            opacity    = 0
+            translateY = 40
+          } else if (progress < start + fadeZone) {
+            const t    = (progress - start) / fadeZone
+            const ease = t * t * (3 - 2 * t)
+            opacity    = ease
+            translateY = (1 - ease) * 40
+          } else if (progress < end - fadeZone) {
+            opacity    = 1
+            translateY = 0
+          } else if (progress < end) {
+            const t    = (progress - (end - fadeZone)) / fadeZone
+            const ease = t * t * (3 - 2 * t)
+            opacity    = 1 - ease
+            translateY = ease * -120
+          } else {
+            opacity    = 0
+            translateY = -120
+          }
         }
 
         el.style.opacity   = opacity
-        el.style.transform = `translateY(${translateY}${translateY === -120 ? 'vh' : 'px'})`
+        el.style.transform = `translateY(${translateY}${translateY <= -80 ? 'vh' : 'px'})`
       })
 
       if (progressRef.current) {
@@ -289,6 +308,15 @@ export default function Hero() {
 
         <div className={styles.progressBar}>
           <div ref={progressRef} className={styles.progressFill} />
+        </div>
+
+        <div
+          className={`${styles.scrollIndicator} ${progress > 0.05 ? styles.scrollIndicatorHidden : ''}`}
+        >
+          <div className={styles.scrollIndicatorInner}>
+            <div className={styles.scrollChevron} />
+            <div className={styles.scrollChevron} />
+          </div>
         </div>
 
       </div>

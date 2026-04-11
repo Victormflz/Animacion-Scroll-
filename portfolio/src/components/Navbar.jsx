@@ -22,8 +22,8 @@ export default memo(function Navbar() {
             ? heroSection.offsetTop + heroSection.offsetHeight
             : 0
 
-          // Dentro del Hero — siempre invisible, instantáneo
-          if (currentScrollY < heroBottom * 0.88) {
+          // Dentro del Hero — siempre invisible sin excepción
+          if (currentScrollY < heroBottom) {
             clearTimeout(hideTimeout)
             setVisible(false)
             setScrolled(false)
@@ -32,26 +32,19 @@ export default memo(function Navbar() {
             return
           }
 
-          const scrollingUp   = currentScrollY < lastScrollY
-          const delta         = Math.abs(currentScrollY - lastScrollY)
+          // Fuera del Hero — comportamiento normal
+          const scrollingUp = currentScrollY < lastScrollY
+          const delta       = Math.abs(currentScrollY - lastScrollY)
 
-          // Ignora micro-movimientos menores de 8px
-          if (delta < 8) {
-            ticking = false
-            return
-          }
+          if (delta < 8) { ticking = false; return }
 
           if (scrollingUp) {
-            // Aparece inmediatamente al subir
             clearTimeout(hideTimeout)
             setVisible(true)
             setScrolled(true)
           } else {
-            // Al bajar espera 200ms antes de ocultarse — evita parpadeos
             clearTimeout(hideTimeout)
-            hideTimeout = setTimeout(() => {
-              setVisible(false)
-            }, 200)
+            hideTimeout = setTimeout(() => setVisible(false), 200)
           }
 
           lastScrollY = currentScrollY

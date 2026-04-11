@@ -206,3 +206,14 @@
 @media (max-width: 600px) {
   .inner { max-width: 100%; }
 }
+
+/* Tipografía genérica */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+p, span, a, li, input, textarea, button {
+  font-family: var(--font-body);
+}
